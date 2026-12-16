@@ -92,16 +92,13 @@ verifier test loads and exercises the existing serialized model.
   production-quality detector.
 - The serialized classifier records scikit-learn 1.8.0; `requirements.txt`
   pins that version. A runtime using another scikit-learn version may emit
-  pickle compatibility warnings. In this development environment, Windows
-  Application Control blocks a SciPy extension when importing from `.venv`,
-  so CLI validation used the machine's scikit-learn 1.9.1 runtime and emitted
-  the corresponding version warning.
+  pickle compatibility warnings; use the pinned version for reproducibility.
 - Sentence splitting is deliberately simple and can mishandle abbreviations
   or compound claims.
 - Extractive output can be repetitive, and the verifier's single-evidence
   strategy can miss relevant support elsewhere in the retrieved set.
-- Semantic embedding retrieval, more robust claim extraction, and stronger
-  verification methods such as NLI can be explored in a later phase.
+- Phase 4 adds optional sentence-embedding retrieval and NLI verification;
+  see [PHASE4.md](../phase4/PHASE4.md) for its implementation status and limits.
 
 The system is a research prototype, not a production-ready hallucination
 detection system.

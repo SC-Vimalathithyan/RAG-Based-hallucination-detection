@@ -1,0 +1,113 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from src.rag.pipeline import BaselineRAG
+
+
+class FakeSemanticVerifier:
+    def __init__(self, model, similarity_threshold):
+        pass
+
+    def analyze(self, claim, contexts):
+        evidence = contexts[0]
+        return {
+            "claim": claim,
+            "semantic_similarity": 0.9,
+            "evidence_scores": [
+                {
+                    "document_id": evidence["document_id"],
+                    "text": evidence["text"],
+                    "semantic_similarity": 0.9,
+                    "relevance_status": "relevant",
+                }
+            ],
+        }
+
+
+class LowSimilarityVerifier(FakeSemanticVerifier):
+    def analyze(self, claim, contexts):
+        result = super().analyze(claim, contexts)
+        result["semantic_similarity"] = 0.1
+        result["evidence_scores"][0]["semantic_similarity"] = 0.1
+        result["evidence_scores"][0]["relevance_status"] = "below_threshold"
+        return result
+
+
+class FakeNliVerifier:
+    def __init__(self, **kwargs):
+        self.confidence_thresholds = {"entailment": 0.75, "contradiction": 0.75}
+
+    def verify(self, claim, evidence):
+        item = {
+            "document_id": evidence[0]["document_id"],
+            "text": evidence[0]["text"],
+            "entailment_score": 0.9,
+            "contradiction_score": 0.05,
+            "neutral_score": 0.05,
+        }
+        return {
+            "verdict": "supported",
+            "entailment_score": 0.9,
+            "contradiction_score": 0.05,
+            "neutral_score": 0.05,
+            "evidence_used": [item],
+            "all_evidence_scores": [item],
+            "verification_reason": "mock integration result",
+            "evidence_conflict": False,
+        }
+
+
+class Phase4PipelineTests(unittest.TestCase):
+    def test_nli_mode_returns_full_claim_level_pipeline_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            kb = Path(directory) / "kb.csv"
+            kb.write_text(
+                "document_id,domain,text\nd1,cs,Python was created by Guido van Rossum.\n",
+                encoding="utf-8",
+            )
+            with (
+                patch("src.rag.pipeline.EmbeddingRetriever.load_model", return_value=object()),
+                patch("src.rag.pipeline.SemanticVerifier", FakeSemanticVerifier),
+                patch("src.rag.nli_verifier.NLIVerifier", FakeNliVerifier),
+            ):
+                pipeline = BaselineRAG(kb, retrieval_method="tfidf")
+                result = pipeline.run(
+                    "Who created Python?", verification_mode="nli"
+                )
+        self.assertEqual(result["retrieval_method"], "tfidf")
+        self.assertEqual(result["claim_verification_results"][0]["verdict"], "supported")
+        self.assertEqual(result["overall_summary"]["supported"], 1)
+        self.assertEqual(result["claim_verification_results"][0]["evidence_document_id"], "d1")
+
+    def test_original_phase3_run_shape_remains_available(self):
+        root = Path(__file__).resolve().parents[1]
+        pipeline = BaselineRAG(root / "data/processed/knowledge_base.csv")
+        result = pipeline.run("Who created Python?", verification_mode="none")
+        self.assertEqual(result["retrieval_method"], "tfidf")
+        self.assertTrue(result["retrieved_contexts"])
+        self.assertTrue(result["answer"])
+        self.assertIn("generated_answer", result)
+
+    def test_insufficient_semantic_relevance_stays_unverifiable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            kb = Path(directory) / "kb.csv"
+            kb.write_text(
+                "document_id,domain,text\nd1,cs,Python was created by Guido van Rossum.\n",
+                encoding="utf-8",
+            )
+            with (
+                patch("src.rag.pipeline.EmbeddingRetriever.load_model", return_value=object()),
+                patch("src.rag.pipeline.SemanticVerifier", LowSimilarityVerifier),
+                patch("src.rag.nli_verifier.NLIVerifier", FakeNliVerifier),
+            ):
+                pipeline = BaselineRAG(kb, retrieval_method="tfidf")
+                result = pipeline.run("Who created Python?", verification_mode="nli")
+        analysis = result["claim_verification_results"][0]
+        self.assertEqual(analysis["verdict"], "unverifiable")
+        self.assertEqual(analysis["evidence_used"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

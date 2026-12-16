@@ -2,7 +2,9 @@
   "project": "RAG-Based Hallucination Detection for LLMs",
   "current_phases": [
     "Phase 2 - Dataset",
-    "Baseline Detector"
+    "Baseline Detector",
+    "Phase 3 - Baseline RAG System",
+    "Phase 4 - Semantic Retrieval and NLI (real-model validation pending)"
   ],
   "dataset_records": 35,
   "dataset_claims": 44,
@@ -12,5 +14,5 @@
     "contradicted",
     "unverifiable"
   ],
-  "next_phase": "Phase 3 - Baseline RAG System"
+  "next_phase": "Phase 4 - Real-model integration and relevance annotation"
 }

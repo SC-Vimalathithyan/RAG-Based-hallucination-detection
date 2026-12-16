@@ -1,0 +1,6 @@
+-r requirements-phase3.txt
+
+sentence-transformers
+transformers
+torch
+numpy

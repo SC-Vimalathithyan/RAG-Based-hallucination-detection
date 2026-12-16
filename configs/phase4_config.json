@@ -1,0 +1,15 @@
+{
+  "embedding_model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "nli_model_name": "cross-encoder/nli-deberta-v3-small",
+  "default_retrieval_method": "tfidf",
+  "top_k": 3,
+  "semantic_similarity_threshold": 0.35,
+  "nli_confidence_thresholds": {
+    "entailment": 0.75,
+    "contradiction": 0.75
+  },
+  "maximum_evidence_length": 384,
+  "device": "cpu",
+  "model_cache_directory": ".cache/huggingface",
+  "evidence_aggregation_strategy": "threshold_conflict"
+}
