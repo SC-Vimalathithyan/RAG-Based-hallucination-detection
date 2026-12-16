@@ -1,0 +1,16 @@
+{
+  "model_type": "TF-IDF + Logistic Regression",
+  "training_source": "claim_level_dataset.csv",
+  "classes": [
+    "supported",
+    "contradicted",
+    "unverifiable"
+  ],
+  "random_state": 42,
+  "train_claims": 30,
+  "validation_claims": 7,
+  "test_claims": 7,
+  "validation_accuracy": 0.2857142857142857,
+  "test_accuracy": 0.14285714285714285,
+  "research_status": "prototype baseline; not publication-ready"
+}

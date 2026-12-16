@@ -1,0 +1,16 @@
+{
+  "project": "RAG-Based Hallucination Detection for LLMs",
+  "current_phases": [
+    "Phase 2 - Dataset",
+    "Baseline Detector"
+  ],
+  "dataset_records": 35,
+  "dataset_claims": 44,
+  "baseline_model": "TF-IDF + Logistic Regression",
+  "classes": [
+    "supported",
+    "contradicted",
+    "unverifiable"
+  ],
+  "next_phase": "Phase 3 - Baseline RAG System"
+}

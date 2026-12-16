@@ -1,0 +1,12 @@
+document_id,domain,text
+doc_001,astronomy,Earth orbits the Sun once approximately every 365.25 days.
+doc_004,computer_science,Python was created by Guido van Rossum and first released in 1991.
+doc_007,history,"The Taj Mahal is a mausoleum in Agra, Uttar Pradesh, India. Construction began in 1632."
+doc_010,biology,"Photosynthesis occurs primarily in chloroplasts, where chlorophyll captures light energy."
+doc_013,physics,"Light travels through vacuum at approximately 299,792 kilometers per second."
+doc_016,geography,Tokyo is the capital city of Japan.
+doc_019,chemistry,The chemical symbol for oxygen is O.
+doc_022,mathematics,Pi is the ratio of a circle's circumference to its diameter and is approximately 3.14159.
+doc_025,computer_science,HTML (HyperText Markup Language) is used to structure content on web pages.
+doc_028,space,Saturn is a gas giant known for its prominent ring system made largely of ice and rocky debris.
+doc_031,computer_science,Python is a high-level programming language created by Guido van Rossum. It was first released in 1991.

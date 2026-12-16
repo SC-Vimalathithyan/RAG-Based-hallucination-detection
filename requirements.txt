@@ -1,0 +1,6 @@
+scikit-learn==1.8.0
+pandas
+# Optional FLAN-T5 generator dependencies (install only when that mode is used):
+# transformers
+# torch
+# sentencepiece

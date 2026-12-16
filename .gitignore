@@ -1,0 +1,25 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Model caches
+.cache/
+models/cache/
+
+# Temporary files
+*.log
+.pytest_cache/
+.ipynb_checkpoints/

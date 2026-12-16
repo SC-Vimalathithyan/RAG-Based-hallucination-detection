@@ -1,0 +1,7 @@
+# Core Phase 3 dependencies are maintained in requirements.txt.
+-r requirements.txt
+
+# Optional FLAN-T5 backend dependencies. Install only when selecting FlanT5Generator:
+# transformers
+# torch
+# sentencepiece
