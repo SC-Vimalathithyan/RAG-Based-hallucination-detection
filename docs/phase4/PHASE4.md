@@ -1,163 +1,467 @@
 # Phase 4: Semantic Retrieval and Evidence-Grounded Verification
 
-## Objectives and architecture
+## 1. Objectives and architecture
 
-Phase 4 extends Phase 3 without replacing it. TF-IDF retrieval and the
-TF-IDF + Logistic Regression `BaselineVerifier` remain available; embedding
-retrieval and pretrained NLI are opt-in.
+Phase 4 extends Phase 3 without replacing its existing functionality.
+
+The original TF-IDF retriever and TF-IDF + Logistic Regression
+`BaselineVerifier` remain available. Phase 4 adds embedding-based retrieval,
+semantic evidence relevance filtering, and pretrained Natural Language
+Inference (NLI) verification.
+
+The architecture is:
 
 ```text
-Question -> TF-IDF or sentence embeddings -> top-K evidence
-          -> existing generator -> claim extraction
-          -> semantic relevance -> NLI over evidence/claim pairs
-          -> supported / contradicted / unverifiable
+User Question
+     |
+     v
+TF-IDF or Embedding Retrieval
+     |
+     v
+Top-K Retrieved Documents
+     |
+     v
+Existing Answer Generator
+     |
+     v
+Generated Answer
+     |
+     v
+Claim Extraction
+     |
+     v
+Semantic Relevance Filtering
+     |
+     v
+Sentence-Level Evidence Extraction
+     |
+     v
+NLI Evidence Verification
+     |
+     v
+supported / contradicted / unverifiable
 ```
 
-Generation and verification are separate. Embedding similarity identifies
-potentially relevant passages, not factual truth. NLI uses evidence as premise
-and the generated claim as hypothesis.
+Generation and verification are separate stages.
 
-## Components and models
+Embedding similarity identifies potentially relevant evidence. It does
+not establish factual truth. NLI evaluates whether an evidence sentence
+supports or contradicts a generated claim.
 
-- `embedding_retriever.py` validates and loads the existing knowledge-base
-  CSV, embeds its documents once per instance, and ranks queries with cosine
-  similarity. CPU is the default. Results with zero similarity or below the
-  configured minimum relevance threshold are omitted. Embeddings are cached
-  in memory only, so no stale persistent embedding cache is created.
-- `semantic_verifier.py` returns the best evidence ID, text, similarity, and
-  relevance status for a claim. This is a relevance signal only.
-- `nli_verifier.py` evaluates each relevant evidence/claim pair and reads
-  `id2label` from the loaded model config rather than assuming class order.
-- `phase4_verifier.py` combines claim extraction, semantic relevance, and NLI,
-  retaining evidence used for each verdict.
-- `retrieval_comparison.py` measures retrieval latency at K = 1, 3, and 5 and
-  calculates Precision@K, Recall@K, and MRR only when relevance annotations
-  exist.
+An `unverifiable` verdict means that the available evidence does not
+provide sufficient support for either conclusion. It does not mean that
+the claim is necessarily false.
+
+## 2. Components and models
+
+### 2.1 Embedding retriever
+
+`src/rag/embedding_retriever.py`
+
+- Loads and validates the existing knowledge-base CSV.
+- Uses a sentence-transformer model to encode knowledge-base documents.
+- Encodes documents once per retriever instance.
+- Ranks retrieved documents using cosine similarity.
+- Uses CPU by default.
+- Keeps embeddings in memory rather than creating a persistent embedding
+  cache.
 
 The embedding model is
-[`sentence-transformers/all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2),
-a compact general-purpose sentence encoder appropriate for a CPU-capable
-prototype. The NLI model is
+[`sentence-transformers/all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
+
+### 2.2 Semantic verifier
+
+`src/rag/semantic_verifier.py`
+
+- Computes semantic similarity between claims and evidence.
+- Returns evidence IDs, text, similarity scores, and relevance status.
+- Uses the configured similarity threshold to filter potentially
+  relevant evidence.
+- Treats similarity as a relevance signal, not a truth score.
+
+### 2.3 NLI verifier
+
+`src/rag/nli_verifier.py`
+
+Uses the pretrained model
 [`cross-encoder/nli-deberta-v3-small`](https://huggingface.co/cross-encoder/nli-deberta-v3-small).
-Its published [configuration](https://huggingface.co/cross-encoder/nli-deberta-v3-small/blob/main/config.json)
-currently maps label IDs 0, 1, 2 to contradiction, entailment, and neutral.
-Runtime code reads the loaded config's mapping.
 
-## Verdict logic and thresholds
+The verifier:
 
-The semantic similarity threshold defaults to 0.35 and is used only to filter
-evidence relevance. Entailment and contradiction thresholds default to 0.75.
-These are initial, configurable operating thresholds; they have not been
-calibrated or tuned on the held-out test split. NLI probabilities are model
-scores, not factual certainty. Neutral maps to unverifiable, never
-contradicted.
+- Loads the tokenizer and sequence-classification model.
+- Reads the model's `id2label` mapping instead of assuming class order.
+- Evaluates evidence as the premise and the generated claim as the
+  hypothesis.
+- Calculates entailment, contradiction, and neutral scores.
+- Applies configurable confidence thresholds.
+- Preserves per-evidence scores for inspection.
 
-NLI evaluates every retrieved passage that meets the semantic threshold. A
-supported verdict requires at least one entailment score over threshold and
-no threshold-level contradiction. Contradicted requires the reverse. If both
-signals cross their thresholds across documents, the result is unverifiable
-with `evidence_conflict: true` and both passages are retained. If neither
-threshold is reached, the result is unverifiable. Headline per-class scores
-are maxima across passages; inspect `nli_evidence_scores` for each passage's
-probability distribution.
+The model labels used during the Colab integration test were:
 
-## Claim extraction
+- 0: contradiction
+- 1: entailment
+- 2: neutral
 
-The existing `extract_claims` interface remains. It strips common headings and
-answer prefaces, handles bullets, splits sentences and semicolons, and splits
-some clear coordinated independent clauses while preserving wording. This is
-a deterministic heuristic, not a guarantee of atomic claims. Abbreviations,
-complex grammar, and implicit claims remain limitations.
+### 2.4 Phase 4 verifier
 
-## Dependencies and model downloads
+`src/rag/phase4_verifier.py`
 
-From the project root:
+Combines semantic relevance filtering and NLI verification.
 
-```powershell
+The implementation first identifies relevant retrieved documents.
+It then splits those documents into individual sentences and evaluates
+the relevant sentence-level evidence against each claim.
+
+Sentence-level verification was introduced after controlled experiments
+showed that the NLI model could return a neutral prediction for a
+multi-sentence passage even when an individual sentence directly
+supported the claim.
+
+Using the individual evidence sentence improved the behavior on the
+tested examples.
+
+The verifier also preserves the original source-document ID and
+sentence-level ID so that evidence can be traced back to its source.
+
+### 2.5 Retrieval comparison
+
+`src/rag/retrieval_comparison.py`
+
+Supports comparison of TF-IDF and embedding retrieval.
+
+It measures retrieval latency at different values of K and calculates
+Precision@K, Recall@K, and MRR only when valid query-document relevance
+annotations are available.
+
+The existing benchmark does not contain query-to-document relevance
+judgments. Therefore, ranking metrics must not be reported as measured
+results until those annotations are created and reviewed.
+
+## 3. Configuration
+
+Configuration is stored in:
+
+`configs/phase4_config.json`
+
+The current configuration is:
+
+| Parameter | Value |
+|---|---|
+| Embedding model | sentence-transformers/all-MiniLM-L6-v2 |
+| NLI model | cross-encoder/nli-deberta-v3-small |
+| Default retrieval method | tfidf |
+| Top K | 3 |
+| Semantic similarity threshold | 0.35 |
+| Entailment threshold | 0.75 |
+| Contradiction threshold | 0.75 |
+| Maximum evidence length | 384 |
+| Device | CPU |
+| Aggregation strategy | threshold_conflict |
+
+These are initial configurable operating thresholds. They have not
+been calibrated against a sufficiently large, independently annotated
+held-out dataset.
+
+NLI scores are model outputs, not calibrated probabilities of factual
+truth.
+
+## 4. Verdict logic and evidence aggregation
+
+The verifier evaluates each relevant evidence sentence.
+
+### Supported
+
+At least one evidence sentence reaches the configured entailment
+threshold, and no evidence sentence reaches the contradiction
+threshold.
+
+### Contradicted
+
+At least one evidence sentence reaches the configured contradiction
+threshold, and no evidence sentence reaches the entailment threshold.
+
+### Unverifiable
+
+The claim remains unverifiable when:
+
+- No evidence is available.
+- No evidence passes the semantic relevance threshold.
+- Neither NLI threshold is reached.
+- Both entailment and contradiction thresholds are reached across
+  different evidence passages.
+
+When both support and contradiction signals cross their thresholds,
+the verifier marks:
+
+`evidence_conflict: true`
+
+This avoids forcing a supported or contradicted verdict when the
+retrieved evidence conflicts.
+
+Neutral predictions are not treated as contradictions.
+
+The headline entailment and contradiction scores represent the maximum
+scores across evaluated evidence. The detailed evidence scores should
+be inspected to understand individual predictions.
+
+## 5. Sentence-level evidence and provenance
+
+The Phase 4 verifier preserves evidence provenance.
+
+The sentence-level evidence records include:
+
+- `document_id`: sentence-level evidence identifier.
+- `source_document_id`: original knowledge-base document identifier.
+- `sentence_index`: sentence position within the source document.
+- `text`: extracted evidence sentence.
+
+The verification output also retains the evidence used, individual
+NLI scores, verification reason, and conflict status.
+
+Sentence splitting currently uses punctuation-based heuristics.
+Abbreviations, decimal numbers, and context-dependent pronouns may
+cause incorrect segmentation or loss of context.
+
+This is a known limitation and an area for future improvement.
+
+## 6. Dependencies and model downloads
+
+Install Phase 4 dependencies from the project root:
+
+```bash
 pip install -r requirements-phase4.txt
 ```
 
-Phase 4 requirements include Phase 3 dependencies and add
-`sentence-transformers`, `transformers`, `torch`, and `numpy`. Models download
-on first use into `.cache/huggingface`, which is ignored by Git. Budget
-additional disk space for package/runtime files and several hundred MB of
-model weights. Both models default to CPU and do not require a GPU. Model
-weights are not bundled with this repository.
+Phase 4 builds on Phase 3 dependencies and adds:
 
-## Commands
+- sentence-transformers
+- transformers
+- torch
+- numpy
 
-The existing Phase 3 behavior remains the default:
+The models are downloaded when first loaded. Model weights are not
+bundled with the repository.
 
-```powershell
+The configured device is CPU. A GPU is not required for the tested
+prototype.
+
+## 7. Commands
+
+Run the existing Phase 3 pipeline:
+
+```bash
 python src/rag/run_rag.py
 ```
 
-Embedding retrieval only:
+Use embedding retrieval without verification:
 
-```powershell
+```bash
 python src/rag/run_rag.py --retrieval-method embedding --verification-mode none
 ```
 
-Embedding retrieval plus semantic relevance and NLI:
+Use embedding retrieval with NLI verification:
 
-```powershell
+```bash
 python src/rag/run_rag.py --retrieval-method embedding --verification-mode nli
 ```
 
-Embedding retrieval with the original classifier:
+Use embedding retrieval with the original baseline classifier:
 
-```powershell
+```bash
 python src/rag/run_rag.py --retrieval-method embedding --verification-mode baseline
 ```
 
-Create/reuse the relevance template and run retrieval comparisons:
+Run retrieval comparison:
 
-```powershell
+```bash
 python -m src.rag.retrieval_comparison
 ```
 
-## Relevance annotations and retrieval comparison
+## 8. Experimental validation
 
-The existing benchmark has question/context/claim labels but no mapping from
-queries to relevant knowledge-base document IDs. Therefore, ranking metrics
-are undefined until such annotations are made. The comparison creates
-`results/phase4/retrieval_comparison/annotation_template.csv` with blank
-relevance fields. Annotators should judge each query against the existing
-knowledge base, use only its existing `document_id` values, and document their
-rationale. A second annotator should review judgments and disagreements should
-be resolved before scoring. Do not use held-out test labels to tune thresholds.
+Phase 4 was integrated and tested in Google Colab using the actual
+pretrained embedding and NLI models.
 
-## Validation status
+### 8.1 Model loading
 
-- **Unit tests:** 24 passed with `python -m unittest discover -s tests -v`.
-  Embedding and NLI model behavior is mocked in unit tests.
-- **Phase 3 CLI compatibility:** passed for “Who created Python?” using the
-  existing TF-IDF retriever, extractive generator, and baseline classifier.
-- **TF-IDF latency:** measured over 35 existing benchmark questions: mean
-  0.627 ms at K=1, 0.675 ms at K=3, and 0.611 ms at K=5 in the latest saved
-  run. These measurements vary between runs and are not a general performance
-  claim.
-- **Ranking metrics:** not calculated because no query-document relevance
-  judgments exist.
-- **Real model integration:** not run. The active interpreter has no
-  `sentence-transformers`, `transformers`, or `torch` installation and no model
-  cache was present. Both Phase 4 CLI paths were invoked and produced the
-  documented missing-dependency error. No pretrained scores are claimed.
-- **Mocked Phase 4 pipeline:** passed, including supported, contradicted,
-  neutral/unverifiable, missing evidence, multiple evidence, and conflicting
-  evidence cases.
+Successfully loaded:
 
-Outputs are in `results/phase4/retrieval_comparison/`: CSV/JSON comparison,
-blank annotation template, and configuration snapshot. No generated answer or
-real NLI score is fabricated.
+- `sentence-transformers/all-MiniLM-L6-v2`
+- `cross-encoder/nli-deberta-v3-small`
 
-## Limitations and next steps
+The embedding model generated vectors with 384 dimensions.
 
-The knowledge base contains 11 documents and the benchmark contains 35
-records and 44 claims. The dataset is a controlled prototype, not a
-publication-ready benchmark. NLI can fail on negation, dates, domain-specific
-claims, and multi-hop evidence. The conservative conflict rule does not assess
-source authority or time. Extractive answers may combine snippets, and claim
-splitting is heuristic. A later phase may add human-reviewed relevance labels,
-validation-set threshold calibration, source-aware evidence handling, and a
-larger controlled evaluation. Phase 5 is not implemented.
+A controlled embedding sanity check produced:
+
+- Similarity between related Python-creator statements: approximately
+  0.933.
+- Similarity between a Python-creator statement and an unrelated
+  astronomy statement: approximately -0.046.
+
+These values demonstrate embedding behavior on the tested examples.
+They do not establish retrieval accuracy.
+
+### 8.2 NLI sanity checks
+
+Three controlled evidence-and-claim examples were evaluated using
+the actual pretrained NLI model.
+
+| Evidence and claim relationship | Observed prediction |
+|---|---|
+| Evidence supports the claim | Entailment |
+| Evidence contradicts the claim | Contradiction |
+| Evidence is unrelated or does not establish the claim | Neutral |
+
+All three controlled examples produced their expected predictions.
+
+The model also correctly identified a direct contradiction in a
+separate test involving the capital of India.
+
+These tests validate selected model behaviors, not general
+classification performance.
+
+### 8.3 End-to-end pipeline test
+
+The complete pipeline was tested with:
+
+- Retrieval method: embedding
+- Verification mode: NLI
+- Question: "Who created Python?"
+
+The pipeline extracted three claims and returned:
+
+| Metric | Result |
+|---|---:|
+| Total claims | 3 |
+| Supported | 3 |
+| Contradicted | 0 |
+| Unverifiable | 0 |
+| Potentially unsupported | 0 |
+
+The supported claims retained their corresponding source-document
+and sentence-level evidence identifiers.
+
+This is a controlled end-to-end example, not a general accuracy
+measurement.
+
+### 8.4 Evidence conflict test
+
+A claim about the capital of India was evaluated against two
+conflicting evidence sentences:
+
+- "The capital of India is New Delhi."
+- "The capital of India is Mumbai."
+
+The verifier returned:
+
+- Verdict: `unverifiable`
+- `evidence_conflict`: `true`
+- Both supporting and contradicting evidence scores were retained.
+
+This confirms that the configured conflict aggregation behavior
+works on the controlled example.
+
+### 8.5 No-evidence test
+
+A claim was evaluated with an empty retrieved-context list.
+
+The verifier returned:
+
+- Verdict: `unverifiable`
+- Evidence list: empty
+- Reason: no evidence sentence met the configured semantic
+  relevance threshold.
+
+No NLI verdict was forced in the absence of evidence.
+
+### 8.6 Automated tests
+
+The complete test suite was executed in Colab:
+
+```bash
+python -m pytest tests/ -v
+```
+
+Result:
+
+**26 tests passed.**
+
+The tests cover the existing baseline and Phase 3 functionality,
+embedding retrieval, semantic verification, NLI verification,
+Phase 4 pipeline integration, and retrieval comparison.
+
+Unit-test success demonstrates that the tested software behavior
+works as expected. It does not establish factual accuracy or
+generalization to unseen domains.
+
+## 9. Dataset and retrieval annotation limitations
+
+The current controlled benchmark contains:
+
+- 35 benchmark records.
+- 44 claim-level samples.
+- 11 knowledge-base documents.
+- 9 domains.
+
+It is a development prototype, not a publication-ready benchmark.
+
+The benchmark does not yet provide independently reviewed
+query-to-document relevance annotations. Consequently, retrieval
+ranking metrics such as Precision@K, Recall@K, and MRR cannot yet
+be reported as validated results.
+
+The existing annotation-template workflow should be used to create
+and review relevance judgments before calculating those metrics.
+
+### Retrieval relevance annotation procedure
+
+The retrieval comparison generates:
+
+`results/phase4/retrieval_comparison/annotation_template.csv`
+
+Annotators should:
+
+1. Evaluate each query against the existing knowledge base.
+2. Use only existing knowledge-base document IDs.
+3. Record relevant document IDs and a short rationale.
+4. Have a second annotator independently review the judgments.
+5. Resolve disagreements before calculating retrieval metrics.
+
+Do not invent relevance labels or use held-out test labels to tune
+retrieval thresholds.
+
+## 10. Limitations
+
+The current Phase 4 implementation has several limitations:
+
+1. The knowledge base and benchmark are small.
+2. Controlled examples do not establish general hallucination-detection
+   effectiveness.
+3. NLI thresholds have not been calibrated on a sufficiently large
+   held-out dataset.
+4. NLI model scores are not calibrated factual probabilities.
+5. Semantic similarity indicates relevance, not truth.
+6. Sentence splitting may lose context from pronouns or neighboring
+   sentences.
+7. The verifier does not assess source authority, reliability, or
+   publication date.
+8. Complex claims requiring multiple evidence passages may remain
+   difficult to verify.
+9. Retrieval ranking metrics remain unavailable without relevance
+   annotations.
+
+## 11. Next steps
+
+Phase 5 will investigate combining the existing baseline classifier
+with the evidence-grounded verification pipeline.
+
+The existing Phase 3 and Phase 4 implementations will be preserved.
+The combined approach must expose disagreement and uncertainty rather
+than allowing a classifier score to override contradictory evidence
+without justification.
+
+Phase 6 will focus on systematic experimental evaluation, including
+appropriate metrics, controlled comparisons, and evaluation on
+independent test data.
+
+No claim of general performance improvement is made at this stage.
