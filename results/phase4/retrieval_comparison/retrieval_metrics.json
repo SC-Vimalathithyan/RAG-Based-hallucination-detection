@@ -15,48 +15,47 @@
           "precision_at_k": null,
           "recall_at_k": null,
           "mrr": null,
-          "mean_latency_ms": 0.6273257138673216,
+          "mean_latency_ms": 2.097423800010542,
           "annotated_query_count": 0
         },
         "3": {
           "precision_at_k": null,
           "recall_at_k": null,
           "mrr": null,
-          "mean_latency_ms": 0.6747942825313658,
+          "mean_latency_ms": 2.4308225714256486,
           "annotated_query_count": 0
         },
         "5": {
           "precision_at_k": null,
           "recall_at_k": null,
           "mrr": null,
-          "mean_latency_ms": 0.6109342877087849,
+          "mean_latency_ms": 1.8066201142703773,
           "annotated_query_count": 0
         }
       }
     },
     "embedding": {
-      "status": "not_run",
-      "reason": "Embedding retrieval requires sentence-transformers. Install Phase 4 dependencies with: python -m pip install -r requirements-phase4.txt",
+      "status": "measured",
       "top_k": {
         "1": {
           "precision_at_k": null,
           "recall_at_k": null,
           "mrr": null,
-          "mean_latency_ms": null,
+          "mean_latency_ms": 15.800730485722982,
           "annotated_query_count": 0
         },
         "3": {
           "precision_at_k": null,
           "recall_at_k": null,
           "mrr": null,
-          "mean_latency_ms": null,
+          "mean_latency_ms": 15.146304057127834,
           "annotated_query_count": 0
         },
         "5": {
           "precision_at_k": null,
           "recall_at_k": null,
           "mrr": null,
-          "mean_latency_ms": null,
+          "mean_latency_ms": 16.04565105711637,
           "annotated_query_count": 0
         }
       }

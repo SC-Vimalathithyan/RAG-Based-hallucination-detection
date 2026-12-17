@@ -1,7 +1,7 @@
 method,status,k,precision_at_k,recall_at_k,mrr,mean_latency_ms,annotated_query_count,reason
-tfidf,measured,1,,,,0.6273257138673216,0,
-tfidf,measured,3,,,,0.6747942825313658,0,
-tfidf,measured,5,,,,0.6109342877087849,0,
-embedding,not_run,1,,,,,0,Embedding retrieval requires sentence-transformers. Install Phase 4 dependencies with: python -m pip install -r requirements-phase4.txt
-embedding,not_run,3,,,,,0,Embedding retrieval requires sentence-transformers. Install Phase 4 dependencies with: python -m pip install -r requirements-phase4.txt
-embedding,not_run,5,,,,,0,Embedding retrieval requires sentence-transformers. Install Phase 4 dependencies with: python -m pip install -r requirements-phase4.txt
+tfidf,measured,1,,,,2.097423800010542,0,
+tfidf,measured,3,,,,2.4308225714256486,0,
+tfidf,measured,5,,,,1.8066201142703773,0,
+embedding,measured,1,,,,15.800730485722982,0,
+embedding,measured,3,,,,15.146304057127834,0,
+embedding,measured,5,,,,16.04565105711637,0,
