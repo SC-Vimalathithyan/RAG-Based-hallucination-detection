@@ -2,7 +2,7 @@
 
 ## 1. Phase 5 overview
 
-Phase 5.1 defines a design for presenting the existing Phase 3 baseline classifier beside the Phase 4 evidence-grounded verifier. This document describes the intended decision policy and output. It does not add an implementation or change either prior phase.
+Phase 5.1 defines a design for presenting the existing Phase 3 baseline classifier beside the Phase 4 evidence-grounded verifier. This document describes the decision policy and output for that combined flow. Phase 5.3 now connects the Phase 5.2 combined verifier to the main RAG pipeline.
 
 The system operates on claims extracted from a generated answer and retrieved contexts. The Phase 4 verdict is authoritative for the combined result. The baseline runs independently and provides a second prediction for comparison, with its class probabilities retained for analysis.
 
@@ -18,7 +18,7 @@ The design reuses the following existing components without changing their behav
 
 - `extract_claims` in `src/rag/claim_extractor.py` applies deterministic sentence and clause heuristics to generated text. It does not guarantee atomic factual claims.
 - `BaselineVerifier` in `src/rag/verifier.py` loads the existing serialized classifier and predicts a label and per-class probabilities for a claim and evidence string.
-- The Phase 3 pipeline in `src/rag/pipeline.py` currently offers baseline verification and Phase 4 NLI verification as separate `verification_mode` choices. It does not yet run both together.
+- The pipeline in `src/rag/pipeline.py` offers `none`, `baseline`, `nli`, and `combined` verification modes. Combined mode delegates to `CombinedVerifier` and uses its final verdicts for the summary.
 - `SemanticVerifier` in `src/rag/semantic_verifier.py` scores claim-to-evidence similarity and marks items relevant against the configured threshold. Its score represents relevance only.
 - `Phase4Verifier` in `src/rag/phase4_verifier.py` filters retrieved documents, splits relevant documents into sentences, filters those sentences by relevance, and passes relevant sentences to NLI. It preserves evidence provenance and returns claim-level results.
 - `NLIVerifier` in `src/rag/nli_verifier.py` maps the model labels explicitly, scores evidence-premise and claim-hypothesis pairs, and aggregates threshold-level support and contradiction with a conflict outcome.
@@ -56,7 +56,7 @@ Verification                      Relevance Filtering
 
 The logical workflow is Generated Answer → Claim Extraction → Independent Baseline Verification → Semantic Evidence Relevance Filtering → Sentence-level Evidence Extraction → NLI Verification → Evidence Aggregation → Combined Claim-level Output. The baseline branch is independent of the Phase 4 branch. It need not gate or feed evidence into the Phase 4 decision.
 
-Both prediction paths are compared in the combined output. Only the Phase 4 evidence-based verdict determines the final claim verdict. The existing pipeline does not currently implement this combined workflow. It is the proposal documented for Phase 5.1.
+Both prediction paths are compared in the combined output. Only the Phase 4 evidence-based verdict determines the final claim verdict. The pipeline lazily creates and caches the baseline, Phase 4, and combined verifier instances for reuse across calls to `run` on the same pipeline instance.
 
 ## 5. Claim-level verification workflow
 
@@ -176,8 +176,8 @@ The following is a proposed claim-level schema, not an implemented response form
 
 ## 14. Relationship with Phase 5.2, 5.3, 5.4 and Phase 6
 
-Phase 5.1 records architecture and decision logic only. It does not implement the combined runner, modify configurations, train models, or change Phase 3 or Phase 4 behavior.
+Phase 5.2 implemented the `CombinedVerifier` class. Phase 5.3 integrates that class into the main pipeline and adds the `combined` CLI verification mode. The existing configuration default remains `baseline`. Combined mode preserves the Phase 4 verdict as authoritative and reports baseline prediction disagreement for analysis.
 
-Phases 5.2, 5.3, and 5.4 are subsequent planned work. Their implementation details are not defined here because they are outside this design task. This document establishes the decision constraints they should preserve, especially the authority of the Phase 4 verdict and retention of baseline results.
+Phase 5.4 testing and validation remains pending, so Phase 5 is not complete. The combined architecture does not train or fine-tune models.
 
 Phase 6 is reserved for large-scale and systematic evaluation, including evaluation on independent data and appropriate comparisons. The current small benchmark and prototype tests are not sufficient to establish general performance or improvements from combining the outputs.

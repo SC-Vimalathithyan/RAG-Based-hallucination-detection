@@ -9,8 +9,9 @@ from typing import Any
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from rag.pipeline import BaselineRAG
+    from rag.pipeline import BaselineRAG
+else:
+    from .pipeline import BaselineRAG
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -90,7 +91,51 @@ def display_result(result: dict[str, Any]) -> None:
     for index, analysis in enumerate(analyses, start=1):
         claim_text = analysis.get("claim_text", "")
         print(f"\nClaim {index}:\n{claim_text}")
-        print(f"\nPrediction:\n{analysis['verdict'].upper()}")
+        if result["verification_mode"] == "combined":
+            phase4 = analysis["phase4_result"]
+            baseline = analysis["baseline_result"]
+            print(f"\nFinal verdict:\n{analysis['final_verdict'].upper()}")
+            print(f"Baseline prediction:\n{baseline['prediction'].upper()}")
+            print(f"Baseline disagrees with Phase 4:\n{baseline['disagreement']}")
+            print("Baseline probabilities:")
+            for label, probability in baseline["probabilities"].items():
+                print(f"  {label}: {probability:.4f}")
+            print(
+                "Semantic similarity:\n"
+                f"{phase4['semantic_similarity']:.4f}"
+            )
+            print(
+                "NLI scores:\n"
+                f"  Entailment: {phase4['entailment_score']:.4f}\n"
+                f"  Contradiction: {phase4['contradiction_score']:.4f}\n"
+                f"  Neutral: {phase4['neutral_score']:.4f}"
+            )
+            print(f"Evidence conflict:\n{phase4['evidence_conflict']}")
+            evidence_items = phase4.get("evidence_used", [])
+            if evidence_items:
+                print("Supporting or contradicting evidence:")
+                for evidence in evidence_items:
+                    source_id = evidence.get(
+                        "source_document_id", evidence.get("document_id")
+                    )
+                    sentence_id = evidence.get("document_id")
+                    print(f"  Document: {source_id}")
+                    if sentence_id:
+                        print(f"  Sentence: {sentence_id}")
+                    print(f"  Text: {evidence.get('text', '')}")
+                    print(
+                        "  Entailment: "
+                        f"{evidence.get('entailment_score', 0.0):.4f}, "
+                        "contradiction: "
+                        f"{evidence.get('contradiction_score', 0.0):.4f}"
+                    )
+            else:
+                print("Supporting or contradicting evidence: none")
+            print(f"Reason:\n{analysis['verification_reason']}")
+        else:
+            print(f"\nPrediction:\n{analysis['verdict'].upper()}")
+        if result["verification_mode"] == "combined":
+            continue
         if "confidence" in analysis:
             print(f"Confidence:\n{analysis['confidence']:.4f}")
             print("Probabilities:")
@@ -104,7 +149,8 @@ def display_result(result: dict[str, Any]) -> None:
             print(f"Evidence: {analysis['evidence_document_id']}")
             print(f"Reason: {analysis['verification_reason']}")
 
-    counts = Counter(item["verdict"] for item in analyses)
+    verdict_key = "final_verdict" if result["verification_mode"] == "combined" else "verdict"
+    counts = Counter(item[verdict_key] for item in analyses)
     print("\n" + "=" * 50 + "\nOVERALL RESULT\n" + "=" * 50)
     print(f"Retrieval method: {result['retrieval_method']}")
     print(f"Verification mode: {result['verification_mode']}")
@@ -119,12 +165,21 @@ def display_result(result: dict[str, Any]) -> None:
     print("Unverifiable does not establish that a claim is false.")
 
 
-def main() -> None:
+def create_argument_parser() -> argparse.ArgumentParser:
+    """Build the command-line parser, including supported verification modes."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--retrieval-method", choices=("tfidf", "embedding"))
-    parser.add_argument("--verification-mode", choices=("none", "baseline", "nli"))
+    parser.add_argument(
+        "--verification-mode",
+        choices=("none", "baseline", "nli", "combined"),
+    )
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     parser.add_argument("--phase4-config", type=Path, default=PHASE4_CONFIG_PATH)
+    return parser
+
+
+def main() -> None:
+    parser = create_argument_parser()
     args = parser.parse_args()
 
     config = load_config(args.config)
