@@ -19,6 +19,10 @@ __pycache__/
 .cache/
 models/cache/
 
+# Large research datasets; keep local FEVER acquisition artifacts out of Git
+data/raw/fever/
+data/processed/fever/
+
 # Temporary files
 *.log
 .pytest_cache/
