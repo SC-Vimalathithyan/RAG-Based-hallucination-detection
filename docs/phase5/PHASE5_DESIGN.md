@@ -180,6 +180,6 @@ When no sentence is scored, the existing no-evidence fallback is 0.0 for the ent
 
 Phase 5.2 implemented the `CombinedVerifier` class. Phase 5.3 integrates that class into the main pipeline and adds the `combined` CLI verification mode. The existing configuration default remains `baseline`. Combined mode preserves the Phase 4 verdict as authoritative and reports baseline prediction disagreement for analysis.
 
-Phase 5.4 testing and validation remains pending, so Phase 5 is not complete. The combined architecture does not train or fine-tune models.
+Phase 5.4 testing and validation has been successfully completed, so Phase 5 is complete. The validation results are documented in `docs/phase5/PHASE5_VALIDATION.md`. The combined architecture does not train or fine-tune models.
 
 Phase 6 is reserved for large-scale and systematic evaluation, including evaluation on independent data and appropriate comparisons. The current small benchmark and prototype tests are not sufficient to establish general performance or improvements from combining the outputs.
