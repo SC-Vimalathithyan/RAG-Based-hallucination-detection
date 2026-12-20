@@ -9,7 +9,14 @@ from .semantic_verifier import SemanticVerifier
 
 
 class Phase4Verifier:
-    """Select relevant evidence sentences and verify claims using NLI."""
+    """Select relevant evidence sentences and verify claims using NLI.
+
+    Claim-level ``max_*_score`` values are independent maxima across the
+    evaluated sentences. The per-sentence distributions are retained in
+    ``nli_evidence_scores``. When no sentence is scored, the existing
+    0.0/0.0/1.0 fallback is a no-evidence sentinel, not an observed NLI
+    distribution.
+    """
 
     def __init__(
         self,
@@ -100,9 +107,9 @@ class Phase4Verifier:
             else:
                 nli = {
                     "verdict": "unverifiable",
-                    "entailment_score": 0.0,
-                    "contradiction_score": 0.0,
-                    "neutral_score": 1.0,
+                    "max_entailment_score": 0.0,
+                    "max_contradiction_score": 0.0,
+                    "max_neutral_score": 1.0,
                     "evidence_used": [],
                     "all_evidence_scores": [],
                     "verification_reason": (
@@ -164,9 +171,9 @@ class Phase4Verifier:
                 "sentence_semantic_evidence_scores": (
                     sentence_semantic["evidence_scores"]
                 ),
-                "entailment_score": nli["entailment_score"],
-                "contradiction_score": nli["contradiction_score"],
-                "neutral_score": nli["neutral_score"],
+                "max_entailment_score": nli["max_entailment_score"],
+                "max_contradiction_score": nli["max_contradiction_score"],
+                "max_neutral_score": nli["max_neutral_score"],
                 "supporting_evidence": support_docs,
                 "evidence_document_id": (
                     primary_evidence["source_document_id"]

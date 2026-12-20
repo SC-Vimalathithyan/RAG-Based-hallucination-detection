@@ -200,9 +200,18 @@ retrieved evidence conflicts.
 
 Neutral predictions are not treated as contradictions.
 
-The headline entailment and contradiction scores represent the maximum
-scores across evaluated evidence. The detailed evidence scores should
-be inspected to understand individual predictions.
+The claim-level fields `max_entailment_score`, `max_contradiction_score`,
+and `max_neutral_score` are independent maxima across evaluated evidence.
+Each maximum can come from a different passage, so these three values are
+not one probability distribution and must not be summed or interpreted as
+one. The per-evidence `probabilities` mapping in `nli_evidence_scores`
+contains the entailment, contradiction, and neutral distribution for that
+individual evidence sentence. Those probabilities sum to one, subject to
+floating-point rounding.
+
+When no evidence sentence is scored, the existing fallback is 0.0 for the
+entailment and contradiction maxima and 1.0 for the neutral maximum. This is
+a no-evidence sentinel, not a measured NLI distribution.
 
 ## 5. Sentence-level evidence and provenance
 

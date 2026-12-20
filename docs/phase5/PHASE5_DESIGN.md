@@ -136,9 +136,9 @@ The following is a proposed claim-level schema, not an implemented response form
     "semantic_similarity": 0.72,
     "semantic_evidence_scores": [],
     "sentence_semantic_evidence_scores": [],
-    "entailment_score": 0.78,
-    "contradiction_score": 0.82,
-    "neutral_score": 0.12,
+    "max_entailment_score": 0.78,
+    "max_contradiction_score": 0.82,
+    "max_neutral_score": 0.12,
     "evidence_used": [],
     "nli_evidence_scores": [],
     "verification_reason": "Conflicting retrieved evidence crossed thresholds.",
@@ -149,7 +149,9 @@ The following is a proposed claim-level schema, not an implemented response form
 }
 ```
 
-`phase4` fields should preserve the existing Phase 4 evidence details, including source-document and sentence identifiers where available. The example scores are illustrative only. In the actual Phase 4 result, headline entailment, contradiction, and neutral scores are independent maxima across evaluated items and need not sum to one.
+`phase4` fields preserve the existing Phase 4 evidence details, including source-document and sentence identifiers where available. The `max_*_score` fields are separate maxima across evidence sentences. Each maximum can come from a different sentence, so the three values do not form a probability distribution and need not sum to one. The original per-evidence `entailment_score`, `contradiction_score`, and `neutral_score` fields and the `probabilities` mapping remain in `nli_evidence_scores`. Each per-evidence probability mapping corresponds to one NLI pair and sums to one, subject to floating-point rounding. The example values are illustrative only.
+
+When no sentence is scored, the existing no-evidence fallback is 0.0 for the entailment and contradiction maxima and 1.0 for the neutral maximum. These fallback values are not an observed NLI probability distribution.
 
 ## 12. Error handling and edge cases
 

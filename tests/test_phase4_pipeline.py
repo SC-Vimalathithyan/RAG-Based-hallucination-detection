@@ -46,12 +46,17 @@ class FakeNliVerifier:
             "entailment_score": 0.9,
             "contradiction_score": 0.05,
             "neutral_score": 0.05,
+            "probabilities": {
+                "entailment": 0.9,
+                "contradiction": 0.05,
+                "neutral": 0.05,
+            },
         }
         return {
             "verdict": "supported",
-            "entailment_score": 0.9,
-            "contradiction_score": 0.05,
-            "neutral_score": 0.05,
+            "max_entailment_score": 0.9,
+            "max_contradiction_score": 0.05,
+            "max_neutral_score": 0.05,
             "evidence_used": [item],
             "all_evidence_scores": [item],
             "verification_reason": "mock integration result",
@@ -79,7 +84,17 @@ class Phase4PipelineTests(unittest.TestCase):
         self.assertEqual(result["retrieval_method"], "tfidf")
         self.assertEqual(result["claim_verification_results"][0]["verdict"], "supported")
         self.assertEqual(result["overall_summary"]["supported"], 1)
+        self.assertEqual(
+            result["claim_verification_results"][0]["max_entailment_score"],
+            0.9,
+        )
         self.assertEqual(result["claim_verification_results"][0]["evidence_document_id"], "d1")
+        self.assertEqual(
+            result["claim_verification_results"][0]["nli_evidence_scores"][0][
+                "probabilities"
+            ],
+            {"entailment": 0.9, "contradiction": 0.05, "neutral": 0.05},
+        )
 
     def test_original_phase3_run_shape_remains_available(self):
         root = Path(__file__).resolve().parents[1]
@@ -107,6 +122,9 @@ class Phase4PipelineTests(unittest.TestCase):
         analysis = result["claim_verification_results"][0]
         self.assertEqual(analysis["verdict"], "unverifiable")
         self.assertEqual(analysis["evidence_used"], [])
+        self.assertEqual(analysis["max_entailment_score"], 0.0)
+        self.assertEqual(analysis["max_contradiction_score"], 0.0)
+        self.assertEqual(analysis["max_neutral_score"], 1.0)
 
 
 if __name__ == "__main__":

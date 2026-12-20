@@ -1,0 +1,191 @@
+{
+  "run_utc": "2026-12-20T08:03:18.542447+00:00",
+  "environment": {
+    "python": "3.14.3",
+    "torch": "2.15.0",
+    "transformers": "5.27.1",
+    "sentence-transformers": "6.3.0",
+    "configured_embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "configured_nli_model": "cross-encoder/nli-deberta-v3-small",
+    "effective_model_cache_directory": "F:\\RAG-Based Hallucination detection\\.cache\\huggingface",
+    "semantic_similarity_threshold": 0.35,
+    "nli_confidence_thresholds": {
+      "entailment": 0.75,
+      "contradiction": 0.75
+    },
+    "aggregation_strategy": "threshold_conflict",
+    "device": "cpu"
+  },
+  "pipeline_smoke_tests": {
+    "combined": {
+      "status": "blocked",
+      "question": "Who created Python?",
+      "error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    },
+    "none": {
+      "status": "passed",
+      "retrieved_context_count": 2,
+      "generated_answer": "Python was created by Guido van Rossum and first released in 1991. Python is a high-level programming language created by Guido van Rossum. It was first released in 1991.",
+      "extracted_claims": [
+        "Python was created by Guido van Rossum and first released in 1991.",
+        "Python is a high-level programming language created by Guido van Rossum.",
+        "It was first released in 1991."
+      ],
+      "claim_results": [],
+      "overall_summary": {
+        "total_claims": 3,
+        "supported": 0,
+        "contradicted": 0,
+        "unverifiable": 0,
+        "potentially_unsupported": 0,
+        "verification_enabled": false
+      }
+    },
+    "baseline": {
+      "status": "passed",
+      "retrieved_context_count": 2,
+      "generated_answer": "Python was created by Guido van Rossum and first released in 1991. Python is a high-level programming language created by Guido van Rossum. It was first released in 1991.",
+      "extracted_claims": [
+        "Python was created by Guido van Rossum and first released in 1991.",
+        "Python is a high-level programming language created by Guido van Rossum.",
+        "It was first released in 1991."
+      ],
+      "claim_results": [
+        {
+          "claim_id": "claim_001",
+          "claim_text": "Python was created by Guido van Rossum and first released in 1991.",
+          "verdict": "supported",
+          "confidence": 0.4444578763783923,
+          "probabilities": {
+            "contradicted": 0.17303587455770306,
+            "supported": 0.4444578763783923,
+            "unverifiable": 0.3825062490639046
+          },
+          "evidence_document_id": "doc_004",
+          "evidence_text": "Python was created by Guido van Rossum and first released in 1991.",
+          "verification_reason": "Existing TF-IDF + Logistic Regression baseline."
+        },
+        {
+          "claim_id": "claim_002",
+          "claim_text": "Python is a high-level programming language created by Guido van Rossum.",
+          "verdict": "supported",
+          "confidence": 0.5401282929615756,
+          "probabilities": {
+            "contradicted": 0.14858686876868943,
+            "supported": 0.5401282929615756,
+            "unverifiable": 0.31128483826973496
+          },
+          "evidence_document_id": "doc_004",
+          "evidence_text": "Python was created by Guido van Rossum and first released in 1991.",
+          "verification_reason": "Existing TF-IDF + Logistic Regression baseline."
+        },
+        {
+          "claim_id": "claim_003",
+          "claim_text": "It was first released in 1991.",
+          "verdict": "supported",
+          "confidence": 0.4771700205912159,
+          "probabilities": {
+            "contradicted": 0.1611361294045083,
+            "supported": 0.4771700205912159,
+            "unverifiable": 0.36169385000427584
+          },
+          "evidence_document_id": "doc_004",
+          "evidence_text": "Python was created by Guido van Rossum and first released in 1991.",
+          "verification_reason": "Existing TF-IDF + Logistic Regression baseline."
+        }
+      ],
+      "overall_summary": {
+        "total_claims": 3,
+        "supported": 3,
+        "contradicted": 0,
+        "unverifiable": 0,
+        "potentially_unsupported": 0
+      }
+    },
+    "nli": {
+      "status": "blocked",
+      "error": "Phase 4 initialization already failed during combined mode",
+      "cause": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    }
+  },
+  "controlled_scenarios": [
+    {
+      "scenario": "supported",
+      "claim": "Python was created by Guido van Rossum.",
+      "input_document_ids": [
+        "support_python"
+      ],
+      "status": "blocked",
+      "error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    },
+    {
+      "scenario": "contradicted",
+      "claim": "Python was created by James Gosling.",
+      "input_document_ids": [
+        "contradict_python"
+      ],
+      "status": "blocked",
+      "error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    },
+    {
+      "scenario": "unverifiable",
+      "claim": "Python became the most-used programming language in 2026.",
+      "input_document_ids": [
+        "uncertain_python"
+      ],
+      "status": "blocked",
+      "error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    },
+    {
+      "scenario": "missing_evidence",
+      "claim": "Earth orbits the Sun.",
+      "input_document_ids": [],
+      "status": "blocked",
+      "error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    },
+    {
+      "scenario": "conflicting_evidence",
+      "claim": "The capital of France is Paris.",
+      "input_document_ids": [
+        "france_support",
+        "france_conflict"
+      ],
+      "status": "blocked",
+      "error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    },
+    {
+      "scenario": "baseline_agreement_candidate",
+      "claim": "Python was created by Guido van Rossum.",
+      "input_document_ids": [
+        "agreement_python"
+      ],
+      "status": "blocked",
+      "error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    },
+    {
+      "scenario": "baseline_disagreement_candidate",
+      "claim": "Python was created by James Gosling.",
+      "input_document_ids": [
+        "disagreement_python"
+      ],
+      "status": "blocked",
+      "error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    },
+    {
+      "scenario": "neutral_nli_candidate",
+      "claim": "The Eiffel Tower was completed in 1889.",
+      "input_document_ids": [
+        "neutral_eiffel"
+      ],
+      "status": "blocked",
+      "error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+    }
+  ],
+  "model_loading": {
+    "embedding_model": "loaded",
+    "nli_model": "blocked",
+    "nli_error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+  },
+  "controlled_scenarios_status": "blocked by model initialization",
+  "controlled_scenarios_error": "RuntimeError: Could not load NLI model 'cross-encoder/nli-deberta-v3-small': cross-encoder/nli-deberta-v3-small does not appear to have a file named pytorch_model.bin or model.safetensors."
+}

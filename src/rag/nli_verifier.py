@@ -12,6 +12,13 @@ class NLIVerifier:
     A verdict requires the configured NLI probability threshold. Neutral does
     not imply contradiction. Simultaneous high entailment and contradiction
     from different passages is reported as an evidence conflict.
+
+    Top-level ``max_*_score`` values are independent maxima over evidence
+    passages. They do not form a probability distribution. Each item's
+    ``probabilities`` mapping in ``all_evidence_scores`` is a per-passage
+    distribution. When no usable passage is evaluated, the existing fallback
+    values are 0.0, 0.0, and 1.0 for entailment, contradiction, and neutral.
+    The fallback is not an observed NLI probability distribution.
     """
 
     CANONICAL_LABELS = {"entailment", "contradiction", "neutral"}
@@ -135,9 +142,9 @@ class NLIVerifier:
         if not evidence_documents:
             return {
                 "verdict": "unverifiable",
-                "entailment_score": 0.0,
-                "contradiction_score": 0.0,
-                "neutral_score": 1.0,
+                "max_entailment_score": 0.0,
+                "max_contradiction_score": 0.0,
+                "max_neutral_score": 1.0,
                 "evidence_used": [],
                 "verification_reason": "No retrieved evidence was available.",
                 "evidence_conflict": False,
@@ -162,9 +169,9 @@ class NLIVerifier:
         if not evaluated:
             return {
                 "verdict": "unverifiable",
-                "entailment_score": 0.0,
-                "contradiction_score": 0.0,
-                "neutral_score": 1.0,
+                "max_entailment_score": 0.0,
+                "max_contradiction_score": 0.0,
+                "max_neutral_score": 1.0,
                 "evidence_used": [],
                 "verification_reason": "Retrieved passages contained no usable text.",
                 "evidence_conflict": False,
@@ -216,9 +223,13 @@ class NLIVerifier:
 
         return {
             "verdict": verdict,
-            "entailment_score": max(x["entailment_score"] for x in evaluated),
-            "contradiction_score": max(x["contradiction_score"] for x in evaluated),
-            "neutral_score": max(x["neutral_score"] for x in evaluated),
+            "max_entailment_score": max(
+                x["entailment_score"] for x in evaluated
+            ),
+            "max_contradiction_score": max(
+                x["contradiction_score"] for x in evaluated
+            ),
+            "max_neutral_score": max(x["neutral_score"] for x in evaluated),
             "evidence_used": used,
             "all_evidence_scores": evaluated,
             "verification_reason": reason,

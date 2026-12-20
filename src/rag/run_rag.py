@@ -100,20 +100,25 @@ def display_result(result: dict[str, Any]) -> None:
             print("Baseline probabilities:")
             for label, probability in baseline["probabilities"].items():
                 print(f"  {label}: {probability:.4f}")
+            if not phase4.get("nli_evidence_scores"):
+                print(
+                    "No evidence sentence was scored; the 0.0 / 0.0 / 1.0 "
+                    "values below are no-evidence fallbacks."
+                )
             print(
                 "Semantic similarity:\n"
                 f"{phase4['semantic_similarity']:.4f}"
             )
             print(
-                "NLI scores:\n"
-                f"  Entailment: {phase4['entailment_score']:.4f}\n"
-                f"  Contradiction: {phase4['contradiction_score']:.4f}\n"
-                f"  Neutral: {phase4['neutral_score']:.4f}"
+                "Maximum NLI scores (independent maxima, not one distribution):\n"
+                f"  Entailment: {phase4['max_entailment_score']:.4f}\n"
+                f"  Contradiction: {phase4['max_contradiction_score']:.4f}\n"
+                f"  Neutral: {phase4['max_neutral_score']:.4f}"
             )
             print(f"Evidence conflict:\n{phase4['evidence_conflict']}")
             evidence_items = phase4.get("evidence_used", [])
             if evidence_items:
-                print("Supporting or contradicting evidence:")
+                print("Evidence used by Phase 4 and per-evidence NLI probabilities:")
                 for evidence in evidence_items:
                     source_id = evidence.get(
                         "source_document_id", evidence.get("document_id")
@@ -123,14 +128,16 @@ def display_result(result: dict[str, Any]) -> None:
                     if sentence_id:
                         print(f"  Sentence: {sentence_id}")
                     print(f"  Text: {evidence.get('text', '')}")
+                    probabilities = evidence.get("probabilities", {})
                     print(
-                        "  Entailment: "
-                        f"{evidence.get('entailment_score', 0.0):.4f}, "
-                        "contradiction: "
-                        f"{evidence.get('contradiction_score', 0.0):.4f}"
+                        "  Per-evidence probabilities "
+                        f"(entailment / contradiction / neutral): "
+                        f"{probabilities.get('entailment', evidence.get('entailment_score', 0.0)):.4f} / "
+                        f"{probabilities.get('contradiction', evidence.get('contradiction_score', 0.0)):.4f} / "
+                        f"{probabilities.get('neutral', evidence.get('neutral_score', 0.0)):.4f}"
                     )
             else:
-                print("Supporting or contradicting evidence: none")
+                print("Evidence used by Phase 4: none")
             print(f"Reason:\n{analysis['verification_reason']}")
         else:
             print(f"\nPrediction:\n{analysis['verdict'].upper()}")
@@ -143,9 +150,17 @@ def display_result(result: dict[str, Any]) -> None:
                 print(f"  {label}: {probability:.4f}")
         else:
             print(f"Semantic similarity: {analysis['semantic_similarity']:.4f}")
-            print(f"Entailment: {analysis['entailment_score']:.4f}")
-            print(f"Contradiction: {analysis['contradiction_score']:.4f}")
-            print(f"Neutral: {analysis['neutral_score']:.4f}")
+            if not analysis.get("nli_evidence_scores"):
+                print(
+                    "No evidence sentence was scored; the 0.0 / 0.0 / 1.0 "
+                    "values below are no-evidence fallbacks."
+                )
+            print(
+                "Maximum NLI scores (independent maxima, not one distribution):"
+            )
+            print(f"Entailment: {analysis['max_entailment_score']:.4f}")
+            print(f"Contradiction: {analysis['max_contradiction_score']:.4f}")
+            print(f"Neutral: {analysis['max_neutral_score']:.4f}")
             print(f"Evidence: {analysis['evidence_document_id']}")
             print(f"Reason: {analysis['verification_reason']}")
 

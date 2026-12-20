@@ -28,9 +28,9 @@ def phase4_result(claim, verdict, index):
         "semantic_evidence_scores": [evidence],
         "sentence_semantic_similarity": 0.9,
         "sentence_semantic_evidence_scores": [evidence],
-        "entailment_score": evidence["entailment_score"],
-        "contradiction_score": evidence["contradiction_score"],
-        "neutral_score": evidence["neutral_score"],
+        "max_entailment_score": evidence["entailment_score"],
+        "max_contradiction_score": evidence["contradiction_score"],
+        "max_neutral_score": evidence["neutral_score"],
         "supporting_evidence": [evidence] if verdict == "supported" else [],
         "evidence_document_id": evidence["source_document_id"],
         "evidence_sentence_id": evidence["document_id"],
@@ -210,7 +210,7 @@ class Phase5PipelineTests(unittest.TestCase):
         with patch.object(pipeline, "_create_phase4_verifier", return_value=phase4):
             result = pipeline.run("Question?", verification_mode="nli")
         self.assertEqual(result["claim_verification_results"][0]["verdict"], "supported")
-        self.assertIn("entailment_score", result["claim_verification_results"][0])
+        self.assertIn("max_entailment_score", result["claim_verification_results"][0])
 
     def test_invalid_verification_mode_raises(self):
         pipeline, _, _ = self.make_pipeline("First claim.")
@@ -274,9 +274,9 @@ class Phase5PipelineTests(unittest.TestCase):
                     },
                     "phase4_result": {
                         "semantic_similarity": 0.9,
-                        "entailment_score": 0.9,
-                        "contradiction_score": 0.02,
-                        "neutral_score": 0.08,
+                        "max_entailment_score": 0.9,
+                        "max_contradiction_score": 0.02,
+                        "max_neutral_score": 0.08,
                         "evidence_conflict": False,
                         "evidence_used": [
                             {
@@ -285,6 +285,21 @@ class Phase5PipelineTests(unittest.TestCase):
                                 "text": "Supporting evidence.",
                                 "entailment_score": 0.9,
                                 "contradiction_score": 0.02,
+                            }
+                        ],
+                        "nli_evidence_scores": [
+                            {
+                                "source_document_id": "doc_001",
+                                "document_id": "doc_001_sentence_1",
+                                "text": "Supporting evidence.",
+                                "entailment_score": 0.9,
+                                "contradiction_score": 0.02,
+                                "neutral_score": 0.08,
+                                "probabilities": {
+                                    "entailment": 0.9,
+                                    "contradiction": 0.02,
+                                    "neutral": 0.08,
+                                },
                             }
                         ],
                     },
@@ -307,6 +322,8 @@ class Phase5PipelineTests(unittest.TestCase):
             "SUPPORTED",
             "CONTRADICTED",
             "True",
+            "independent maxima, not one distribution",
+            "Per-evidence probabilities",
             "Supporting evidence.",
             "OVERALL RESULT",
         ):

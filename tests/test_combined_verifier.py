@@ -19,6 +19,11 @@ def make_phase4_result(
         "entailment_score": 0.91,
         "contradiction_score": 0.02,
         "neutral_score": 0.07,
+        "probabilities": {
+            "entailment": 0.91,
+            "contradiction": 0.02,
+            "neutral": 0.07,
+        },
     }
     return {
         "claim_id": claim_id,
@@ -28,9 +33,9 @@ def make_phase4_result(
         "semantic_evidence_scores": [{"document_id": "doc_001"}],
         "sentence_semantic_similarity": 0.91,
         "sentence_semantic_evidence_scores": [evidence],
-        "entailment_score": 0.91,
-        "contradiction_score": 0.02,
-        "neutral_score": 0.07,
+        "max_entailment_score": 0.91,
+        "max_contradiction_score": 0.02,
+        "max_neutral_score": 0.07,
         "evidence_document_id": "doc_001",
         "evidence_sentence_id": "doc_001_sentence_1",
         "evidence_text": "Evidence sentence.",
@@ -191,6 +196,10 @@ class CombinedVerifierTests(unittest.TestCase):
         )
         self.assertEqual(result["evidence"]["text"], "Evidence sentence.")
         self.assertIn("nli_evidence_scores", result["phase4_result"])
+        self.assertEqual(
+            result["phase4_result"]["nli_evidence_scores"][0]["probabilities"],
+            {"entailment": 0.91, "contradiction": 0.02, "neutral": 0.07},
+        )
 
     def test_malformed_phase4_result_count_raises(self):
         self.phase4.verify_answer.side_effect = None

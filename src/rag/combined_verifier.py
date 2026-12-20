@@ -80,9 +80,9 @@ class CombinedVerifier:
                 raise ValueError(f"Phase 4 result {index} must be a mapping")
             required_phase4_fields = {
                 "semantic_similarity",
-                "entailment_score",
-                "contradiction_score",
-                "neutral_score",
+                "max_entailment_score",
+                "max_contradiction_score",
+                "max_neutral_score",
                 "evidence_conflict",
                 "verification_reason",
                 "evidence_document_id",
