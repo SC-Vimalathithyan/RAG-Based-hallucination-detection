@@ -1,0 +1,101 @@
+{
+  "counts_by_split": {
+    "paper_dev": {
+      "duplicate_excluded": 1,
+      "incomplete_evidence_excluded": 75,
+      "input": 9999,
+      "nei_verifier_only": 3333,
+      "primary_eligible": 6591
+    },
+    "paper_test": {
+      "duplicate_excluded": 2,
+      "incomplete_evidence_excluded": 64,
+      "input": 9999,
+      "nei_verifier_only": 3333,
+      "primary_eligible": 6602
+    },
+    "train": {
+      "duplicate_excluded": 0,
+      "incomplete_evidence_excluded": 1039,
+      "input": 145449,
+      "nei_verifier_only": 35639,
+      "primary_eligible": 108771
+    }
+  },
+  "counts_by_split_and_original_label": {
+    "paper_dev|NOT ENOUGH INFO": {
+      "incomplete_evidence_excluded": 0,
+      "input_claims": 3333,
+      "nei_verifier_only_eligible": 3333,
+      "primary_evidence_eligible": 0
+    },
+    "paper_dev|REFUTES": {
+      "incomplete_evidence_excluded": 32,
+      "input_claims": 3333,
+      "nei_verifier_only_eligible": 0,
+      "primary_evidence_eligible": 3301
+    },
+    "paper_dev|SUPPORTS": {
+      "incomplete_evidence_excluded": 43,
+      "input_claims": 3333,
+      "nei_verifier_only_eligible": 0,
+      "primary_evidence_eligible": 3290
+    },
+    "paper_test|NOT ENOUGH INFO": {
+      "incomplete_evidence_excluded": 0,
+      "input_claims": 3333,
+      "nei_verifier_only_eligible": 3333,
+      "primary_evidence_eligible": 0
+    },
+    "paper_test|REFUTES": {
+      "incomplete_evidence_excluded": 35,
+      "input_claims": 3333,
+      "nei_verifier_only_eligible": 0,
+      "primary_evidence_eligible": 3298
+    },
+    "paper_test|SUPPORTS": {
+      "incomplete_evidence_excluded": 29,
+      "input_claims": 3333,
+      "nei_verifier_only_eligible": 0,
+      "primary_evidence_eligible": 3304
+    },
+    "train|NOT ENOUGH INFO": {
+      "incomplete_evidence_excluded": 0,
+      "input_claims": 35639,
+      "nei_verifier_only_eligible": 35639,
+      "primary_evidence_eligible": 0
+    },
+    "train|REFUTES": {
+      "incomplete_evidence_excluded": 281,
+      "input_claims": 29775,
+      "nei_verifier_only_eligible": 0,
+      "primary_evidence_eligible": 29494
+    },
+    "train|SUPPORTS": {
+      "incomplete_evidence_excluded": 758,
+      "input_claims": 80035,
+      "nei_verifier_only_eligible": 0,
+      "primary_evidence_eligible": 79277
+    }
+  },
+  "duplicate_retention_precedence": [
+    "train",
+    "paper_dev",
+    "paper_test"
+  ],
+  "exclusion_precedence": "Evidence eligibility and duplicate exclusion are separate manifests; duplicate exclusions may overlap any evidence category and are not added to evidence exclusions.",
+  "files": {
+    "duplicate": "duplicate_claim_exclusions.json",
+    "incomplete": "incomplete_evidence_exclusions.json",
+    "nei": "nei_verifier_only_eligible.json",
+    "primary": "primary_verifier_eligible.json"
+  },
+  "input_audit_sha256": "62b9b17817c3f4914afd3e973f4276c127641e3090f6f56c0c2815dc19345c05",
+  "manifest_counts": {
+    "duplicate": 3,
+    "incomplete": 1178,
+    "nei": 42305,
+    "primary": 121964
+  },
+  "schema_version": 1
+}

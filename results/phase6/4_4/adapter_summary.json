@@ -1,0 +1,20 @@
+{
+  "input_manifest_sha256": {
+    "nei_verifier_only_eligible.json": "4fc00447f19cab296b6d5784e43f249eba4b0c610dab1082c62b9e3a614d68a9",
+    "primary_verifier_eligible.json": "97f99b15db54c19d5289372ef608d04f28467d3470e3bdb07628a988a357ada5"
+  },
+  "nei_inputs_by_split": {
+    "paper_dev": 3333,
+    "paper_test": 3333,
+    "train": 35639
+  },
+  "nei_verifier_inputs": 42305,
+  "primary_alternative_inputs": 243212,
+  "primary_claims": 121964,
+  "primary_inputs_by_split": {
+    "paper_dev": 12254,
+    "paper_test": 12139,
+    "train": 218819
+  },
+  "schema_version": 1
+}
