@@ -41,6 +41,65 @@ class EmbeddingRetrieverTests(unittest.TestCase):
         self.retriever = EmbeddingRetriever(
             self.path, model=self.model, top_k=3, minimum_relevance=0.2
         )
+    
+    def test_creates_embedding_cache(self):
+        cache_dir = Path(self.temp.name) / "embedding_cache"
+
+        EmbeddingRetriever(
+            self.path,
+            model=self.model,
+            embedding_cache_directory=cache_dir,
+        )
+
+        cache_files = list(cache_dir.glob("*.npy"))
+        metadata_files = list(cache_dir.glob("*.json"))
+
+        self.assertEqual(len(cache_files), 1)
+        self.assertEqual(len(metadata_files), 1)
+
+    def test_reuses_cached_embeddings(self):
+        cache_dir = Path(self.temp.name) / "embedding_cache"
+
+        EmbeddingRetriever(
+            self.path,
+            model=self.model,
+            embedding_cache_directory=cache_dir,
+        )
+
+        second_model = FakeEmbeddingModel()
+
+        EmbeddingRetriever(
+            self.path,
+            model=second_model,
+            embedding_cache_directory=cache_dir,
+        )
+
+        self.assertEqual(len(second_model.calls), 0)
+
+    def test_rebuilds_cache_when_corpus_changes(self):
+        cache_dir = Path(self.temp.name) / "embedding_cache"
+
+        EmbeddingRetriever(
+            self.path,
+            model=self.model,
+            embedding_cache_directory=cache_dir,
+        )
+
+        updated_data = pd.read_csv(self.path)
+        updated_data.loc[0, "text"] = "Python programming language updated"
+        updated_data.to_csv(self.path, index=False)
+
+        second_model = FakeEmbeddingModel()
+
+        EmbeddingRetriever(
+            self.path,
+            model=second_model,
+            embedding_cache_directory=cache_dir,
+        )
+
+        self.assertEqual(len(second_model.calls), 1)
+        self.assertEqual(len(second_model.calls[0]), 3)
+
 
     def tearDown(self):
         self.temp.cleanup()

@@ -8,19 +8,25 @@ from scripts.reconstruct_fever_evidence import (
 
 
 class FeverEvidenceReconstructionTests(unittest.TestCase):
-    def test_page_lines_preserve_sentence_ids_and_text(self):
+    def test_page_lines_extract_sentence_and_exclude_entity_annotations(self):
         page = {
-            "id": "Example_Page",
-            "lines": "0\tFirst sentence.\n1\tSecond sentence with a tab\tinside.\n2\t",
-        }
+        "id": "Example_Page",
+        "lines": (
+            "0\tFirst sentence.\n"
+            "1\tSecond sentence.\tEntity A\tEntity B\n"
+            "2\tThird sentence without annotations.\n"
+            "3\t"
+        ),
+    }
         self.assertEqual(
-            parse_page_lines(page),
-            {
-                0: "First sentence.",
-                1: "Second sentence with a tab\tinside.",
-                2: "",
-            },
-        )
+        parse_page_lines(page),
+        {
+            0: "First sentence.",
+            1: "Second sentence.",
+            2: "Third sentence without annotations.",
+            3: "",
+        },
+    )
 
     def test_all_alternative_sets_and_multi_page_items_are_retained(self):
         claim = {

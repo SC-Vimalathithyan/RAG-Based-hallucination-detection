@@ -129,3 +129,138 @@ class Phase4PipelineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+from src.rag.phase4_verifier import Phase4Verifier
+
+
+def test_sentence_splitter_preserves_single_letter_initial():
+    text = (
+        "The film stars Steve McQueen and Edward G. Robinson "
+        "as Howard."
+    )
+    document = {"document_id": "film_1", "text": text}
+
+    result = Phase4Verifier._split_into_sentences(document)
+
+    assert len(result) == 1
+    assert result[0]["text"] == text
+
+
+def test_sentence_splitter_preserves_multiple_initials():
+    text = "J. R. R. Tolkien wrote The Hobbit. It was published in 1937."
+
+    result = Phase4Verifier._split_into_sentences(text)
+
+    assert result == [
+        "J. R. R. Tolkien wrote The Hobbit.",
+        "It was published in 1937.",
+    ]
+
+
+def test_sentence_splitter_preserves_common_abbreviations():
+    text = "Dr. Smith reviewed the report. Mr. Jones approved it."
+
+    result = Phase4Verifier._split_into_sentences(text)
+
+    assert result == [
+        "Dr. Smith reviewed the report.",
+        "Mr. Jones approved it.",
+    ]
+
+
+def test_sentence_splitter_handles_normal_sentence_boundaries():
+    document = {
+        "document_id": "doc_1",
+        "text": "The film was released in 1965. It received positive reviews.",
+    }
+
+    result = Phase4Verifier._split_into_sentences(document)
+
+    assert [item["text"] for item in result] == [
+        "The film was released in 1965.",
+        "It received positive reviews.",
+    ]
+
+
+
+def test_sentence_splitter_handles_abbreviations_and_multiple_sentences():
+    document = {
+        "document_id": "doc_2",
+        "text": (
+            "Dr. Smith met Prof. Jones. "
+            "They discussed the work of J. R. R. Tolkien. "
+            "The meeting ended."
+        ),
+    }
+
+    result = Phase4Verifier._split_into_sentences(document)
+
+    assert [item["text"] for item in result] == [
+        "Dr. Smith met Prof. Jones.",
+        "They discussed the work of J. R. R. Tolkien.",
+        "The meeting ended.",
+    ]
+
+
+def test_sentence_splitter_preserves_g_robinson():
+    document = {
+        "document_id": "film_1",
+        "text": "The film stars Steve McQueen and Edward G. Robinson as Howard.",
+    }
+
+    result = Phase4Verifier._split_into_sentences(document)
+
+    assert len(result) == 1
+    assert result[0]["text"] == document["text"]
+    assert result[0]["document_id"] == "film_1_sentence_1"
+    assert result[0]["source_document_id"] == "film_1"
+    assert result[0]["sentence_index"] == 1
+
+
+def test_sentence_splitter_preserves_multiple_initials():
+    document = {
+        "document_id": "book_1",
+        "text": "J. R. R. Tolkien wrote The Hobbit. It was published in 1937.",
+    }
+
+    result = Phase4Verifier._split_into_sentences(document)
+
+    assert [item["text"] for item in result] == [
+        "J. R. R. Tolkien wrote The Hobbit.",
+        "It was published in 1937.",
+    ]
+
+
+def test_sentence_splitter_preserves_common_abbreviations():
+    document = {
+        "document_id": "doc_1",
+        "text": "Dr. Smith reviewed the report. Mr. Jones approved it.",
+    }
+
+    result = Phase4Verifier._split_into_sentences(document)
+
+    assert [item["text"] for item in result] == [
+        "Dr. Smith reviewed the report.",
+        "Mr. Jones approved it.",
+    ]
+
+
+def test_sentence_splitter_preserves_normal_boundaries():
+    document = {
+        "document_id": "doc_2",
+        "text": "Python is popular. It is used in machine learning.",
+    }
+
+    result = Phase4Verifier._split_into_sentences(document)
+
+    assert [item["text"] for item in result] == [
+        "Python is popular.",
+        "It is used in machine learning.",
+    ]
+
+
+def test_sentence_splitter_handles_empty_evidence():
+    document = {"document_id": "empty", "text": ""}
+
+    assert Phase4Verifier._split_into_sentences(document) == []

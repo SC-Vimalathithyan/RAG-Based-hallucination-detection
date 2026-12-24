@@ -13,6 +13,7 @@ from typing import Any, Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 FEVER_DIR = ROOT / "data" / "processed" / "fever"
+CLEAN_OUTPUT_DIR = ROOT / "data" / "processed" / "fever_clean_reconstruction"
 ARCHIVE_PATH = ROOT / "data" / "raw" / "fever" / "wiki-pages.zip"
 SPLITS = ("train", "paper_dev", "paper_test")
 
@@ -83,7 +84,8 @@ def parse_page_lines(page: dict[str, Any]) -> dict[int, str]:
         return {}
     sentences: dict[int, str] = {}
     for line in lines.splitlines():
-        sentence_id, separator, text = line.partition("\t")
+        sentence_id, separator, remainder = line.partition("\t")
+        text = remainder.split("\t", 1)[0]  
         if not separator:
             continue
         try:
@@ -294,9 +296,11 @@ def reconstruct() -> dict[str, Any]:
         }
         for (page_id, sentence_id), value in sorted(recovered.items())
     ]
-    sentence_path = FEVER_DIR / "evidence_sentences.jsonl"
-    page_path = FEVER_DIR / "evidence_pages.jsonl"
-    link_path = FEVER_DIR / "evidence_links.jsonl"
+    CLEAN_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    sentence_path = CLEAN_OUTPUT_DIR / "evidence_sentences.jsonl"
+    page_path = CLEAN_OUTPUT_DIR / "evidence_pages.jsonl"
+    link_path = CLEAN_OUTPUT_DIR / "evidence_links.jsonl"
     sentence_count = write_jsonl(sentence_path, sentence_records)
     page_count = write_jsonl(
         page_path,
@@ -379,7 +383,7 @@ def reconstruct() -> dict[str, Any]:
         "evidence_link_records": link_count,
         **evidence_report,
     }
-    report_path = FEVER_DIR / "evidence_reconstruction_report.json"
+    report_path = CLEAN_OUTPUT_DIR / "evidence_reconstruction_report.json"
     report_path.write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

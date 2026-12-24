@@ -26,33 +26,67 @@ class Phase4Verifier:
         self.semantic_verifier = semantic_verifier
         self.nli_verifier = nli_verifier
 
+    
     @staticmethod
-    def _split_into_sentences(
-        document: dict[str, Any],
-    ) -> list[dict[str, Any]]:
-        """Split a document into traceable sentence-level evidence."""
+    def _split_into_sentences(document: dict[str, Any]) -> list[dict[str, Any]]:
+        """Split evidence text while preserving source-document metadata."""
         text = str(document.get("text", "")).strip()
-        document_id = str(document.get("document_id", ""))
 
         if not text:
             return []
 
-        parts = re.split(r"(?<=[.!?])\s+", text)
+        abbreviations = {
+            "mr", "mrs", "ms", "dr", "prof", "sr", "jr",
+            "st", "vs", "etc", "inc", "ltd", "co",
+            "e.g", "i.e",
+        }
 
         sentences = []
-        for index, part in enumerate(parts, start=1):
-            sentence = part.strip()
-            if not sentence:
-                continue
+        start = 0
 
-            sentences.append({
-                "document_id": f"{document_id}_sentence_{index}",
-                "source_document_id": document_id,
+        for match in re.finditer(r"(?<=[.!?])\s+", text):
+            boundary = match.start()
+            punctuation_index = boundary - 1
+
+            if text[punctuation_index] == ".":
+                prefix = text[start:punctuation_index + 1]
+                token_match = re.search(r"([A-Za-z]+)\.$", prefix)
+
+                if token_match:
+                    token = token_match.group(1).lower()
+
+                    if len(token) == 1 or token in abbreviations:
+                        continue
+
+            sentence = text[start:boundary].strip()
+
+            if sentence:
+                sentences.append(sentence)
+
+            start = match.end()
+
+        remainder = text[start:].strip()
+
+        if remainder:
+            sentences.append(remainder)
+
+        return [
+            {
+                "document_id": (
+                    f"{document['document_id']}_sentence_{index}"
+                ),
+                "source_document_id": document.get(
+                    "source_document_id", document["document_id"]
+                ),
                 "sentence_index": index,
                 "text": sentence,
-            })
+            }
+            for index, sentence in enumerate(sentences, start=1)
+        ]
 
-        return sentences
+    
+
+
 
     def verify_answer(
         self,
