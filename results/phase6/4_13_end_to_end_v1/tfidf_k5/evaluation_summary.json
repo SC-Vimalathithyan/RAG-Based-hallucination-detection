@@ -1,0 +1,204 @@
+{
+  "experiment": "Phase 6.4.13 end-to-end FEVER retrieval + verification",
+  "split": "paper_dev",
+  "verifier_top_k": 5,
+  "population": {
+    "total_claims": 9923,
+    "primary_retrieval_claims": 6590,
+    "nei_verifier_claims": 3333,
+    "primary_manifest_eligible_claims": 6591,
+    "primary_duplicate_excluded_claims": 1,
+    "primary_evaluation_claims": 6590,
+    "nei_manifest_eligible_claims": 3333,
+    "nei_duplicate_excluded_claims": 0,
+    "nei_verifier_only_claims": 3333,
+    "nei_retrieval_not_applicable_claims": 3333,
+    "incomplete_evidence_excluded_claims": 75,
+    "duplicate_exclusions_in_split": 1
+  },
+  "retrieval": {
+    "retrieval_evaluable_claims": 6590,
+    "retrieval_hit_count": 4642,
+    "retrieval_hit_rate_at_verifier_k": 0.7044006069802732,
+    "retrieval_miss_count_at_verifier_k": 1948,
+    "verifier_top_k": 5,
+    "by_protocol_k": {
+      "1": {
+        "any_gold_reference_hit_rate": 0.5295902883156297,
+        "complete_alternative_hit_rate": 0.47511380880121395
+      },
+      "3": {
+        "any_gold_reference_hit_rate": 0.7006069802731412,
+        "complete_alternative_hit_rate": 0.644309559939302
+      },
+      "5": {
+        "any_gold_reference_hit_rate": 0.7588770864946889,
+        "complete_alternative_hit_rate": 0.7044006069802732
+      }
+    }
+  },
+  "verification": {
+    "classification": {
+      "claim_count": 9923,
+      "accuracy": 0.5027713393127079,
+      "macro_f1": 0.4824355922776427,
+      "macro_precision": 0.5528540436265145,
+      "macro_recall": 0.5031315996658293,
+      "balanced_accuracy": 0.5031315996658293,
+      "confusion_matrix": [
+        [
+          1098,
+          753,
+          1438
+        ],
+        [
+          65,
+          2798,
+          438
+        ],
+        [
+          232,
+          2008,
+          1093
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "supported",
+        "contradicted",
+        "unverifiable"
+      ],
+      "classification_report": {
+        "supported": {
+          "precision": 0.7870967741935484,
+          "recall": 0.3338400729705078,
+          "f1-score": 0.46883005977796754,
+          "support": 3289.0
+        },
+        "contradicted": {
+          "precision": 0.5033279366792589,
+          "recall": 0.8476219327476522,
+          "f1-score": 0.6316027088036117,
+          "support": 3301.0
+        },
+        "unverifiable": {
+          "precision": 0.36813742000673627,
+          "recall": 0.32793279327932795,
+          "f1-score": 0.3468740082513488,
+          "support": 3333.0
+        },
+        "accuracy": 0.5027713393127079,
+        "macro avg": {
+          "precision": 0.5528540436265145,
+          "recall": 0.5031315996658293,
+          "f1-score": 0.4824355922776427,
+          "support": 9923.0
+        },
+        "weighted avg": {
+          "precision": 0.5519750912207262,
+          "recall": 0.5027713393127079,
+          "f1-score": 0.4820148823815583,
+          "support": 9923.0
+        }
+      },
+      "prediction_distribution": {
+        "supported": 1395,
+        "contradicted": 5559,
+        "unverifiable": 2969
+      }
+    },
+    "unverifiable_count": 2969,
+    "unverifiable_rate": 0.2992038697974403,
+    "verifiable_count": 6954,
+    "verification_coverage": 0.7007961302025597,
+    "classification_error_count": 4934,
+    "verifier_errors_after_retrieval_hit": 1751,
+    "incorrect_predictions_after_retrieval_miss": 943
+  },
+  "joint": {
+    "retrieval_misses": 1948,
+    "verifier_errors_after_retrieval_hit": 1751,
+    "incorrect_predictions_after_retrieval_miss": 943,
+    "classification_errors_total": 4934
+  },
+  "gold_evidence_used_for_retrieval": false,
+  "gold_evidence_used_for_verifier": false,
+  "gold_used_only_after_prediction_for_scoring": true,
+  "configuration": {
+    "retriever": "tfidf",
+    "retrieval_top_k": 5,
+    "verifier_top_k": 5,
+    "retrieval_config_path": "F:\\RAG-Based Hallucination detection\\configs\\phase6_retrieval_config.json",
+    "retrieval_config_sha256": "309fcd24475f5e4216630dbe2ef348f80111db2f3a20305e442808c62e86c356",
+    "retrieval_configuration": {
+      "corpus_directory": "results/phase6/4_5_clean_sentence_text",
+      "output_directory": "results/phase6/4_6_clean_sentence_text",
+      "evaluation_splits": [
+        "paper_dev"
+      ],
+      "retrievers": [
+        "tfidf",
+        "embedding"
+      ],
+      "top_k_values": [
+        1,
+        3,
+        5,
+        10,
+        20
+      ],
+      "embedding": {
+        "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+        "device": "cpu",
+        "minimum_relevance": 0.35,
+        "model_cache_directory": ".cache/huggingface",
+        "embedding_cache_directory": "results/phase6/embedding_cache",
+        "batch_size": 32
+      },
+      "evaluation": {
+        "report_by_label": true,
+        "report_mean_latency": true,
+        "report_initialization_time": true,
+        "use_unique_gold_document_ids": true,
+        "alternative_set_success": true
+      },
+      "protocol": {
+        "test_split_usage": "final_evaluation_only",
+        "development_split_usage": "configuration_and_method_validation",
+        "gold_evidence_usage": "evaluation_only",
+        "modify_existing_application_defaults": false
+      }
+    },
+    "phase4_config_path": "F:\\RAG-Based Hallucination detection\\configs\\phase4_config.json",
+    "phase4_config_sha256": "7d0c375bd0a0507d0f78cd0fccfbac9eb493e966fefc67a43da692d74ec3f139",
+    "phase4_configuration": {
+      "embedding_model_name": "sentence-transformers/all-MiniLM-L6-v2",
+      "nli_model_name": "cross-encoder/nli-deberta-v3-small",
+      "default_retrieval_method": "tfidf",
+      "top_k": 3,
+      "semantic_similarity_threshold": 0.35,
+      "nli_confidence_thresholds": {
+        "entailment": 0.75,
+        "contradiction": 0.75
+      },
+      "maximum_evidence_length": 384,
+      "device": "cpu",
+      "model_cache_directory": ".cache/huggingface",
+      "evidence_aggregation_strategy": "threshold_conflict"
+    },
+    "dataset_directory": "F:\\RAG-Based Hallucination detection\\results\\phase6\\4_5_clean_sentence_text",
+    "corpus_sha256": "f5432939c17e61879f4f4c15d2aed6821c25a77556505fa7d3489f07c7ab4909",
+    "provenance_sha256": "5ea3ca2c767676d478e5f5542e1d6353670ac82e9bc8b20eaa2cdb41f7864a32",
+    "gold_mapping_path": "F:\\RAG-Based Hallucination detection\\results\\phase6\\4_5_clean_sentence_text\\fever_gold_evidence_mapping.jsonl",
+    "gold_mapping_sha256": "02b1f74e46766fecee584631c26d662ea59a3cda08df65ffc0569d8cf1179fc5",
+    "manifest_directory": "F:\\RAG-Based Hallucination detection\\results\\phase6\\4",
+    "manifest_sha256": {
+      "primary_verifier_eligible.json": "97f99b15db54c19d5289372ef608d04f28467d3470e3bdb07628a988a357ada5",
+      "nei_verifier_only_eligible.json": "4fc00447f19cab296b6d5784e43f249eba4b0c610dab1082c62b9e3a614d68a9",
+      "incomplete_evidence_exclusions.json": "70a25452d0e61e3dd58dca781dd62d5d5d826510a55dc3c9513a49efc78e9be4",
+      "duplicate_claim_exclusions.json": "733a8957016e54b46cbdb9a3bbcb041194b6faec39f39eb61ee712cb3bc40cc4"
+    },
+    "split": "paper_dev",
+    "paper_test_used": false,
+    "created_utc": "2026-12-25T07:04:06.343255+00:00"
+  }
+}

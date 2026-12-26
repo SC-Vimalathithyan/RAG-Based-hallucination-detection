@@ -10,13 +10,21 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .phase6_eligibility import (
+    DEFAULT_MANIFEST_DIR,
+    Phase6Population,
+    filter_retrieval_claims,
+    load_phase6_population,
+)
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = (
     PROJECT_ROOT / "results" / "phase6" / "4_5_metadata_compatibility_final2"
 )
 
-ALLOWED_SPLITS = {"train", "paper_dev", "paper_test"}
+SPLIT_ORDER = ("train", "paper_dev", "paper_test")
+ALLOWED_SPLITS = set(SPLIT_ORDER)
 ALLOWED_LABELS = {"SUPPORTS", "REFUTES"}
 REQUIRED_CORPUS_COLUMNS = {"document_id", "domain", "text"}
 
@@ -38,6 +46,7 @@ class EvaluationClaim:
     split: str
     label: str
     alternatives: tuple[EvidenceAlternative, ...]
+    source_record_id: int | None = None
 
 
 @dataclass
@@ -47,6 +56,8 @@ class FeverEvaluationDataset:
     corpus: list[dict[str, str]]
     claims: list[EvaluationClaim]
     corpus_ids: frozenset[str]
+    population: Phase6Population
+    mapping_population_report: dict[str, dict[str, int]]
 
 
 def _fail(message: str) -> None:
@@ -211,6 +222,7 @@ def _validate_mapping(
             {
                 "claim": claim,
                 "label": label,
+                "source_record_id": row.get("source_record_id"),
                 "evidence_set_index": evidence_set_index,
                 "document_ids": tuple(document_ids),
             }
@@ -226,6 +238,13 @@ def _validate_mapping(
             _fail(f"Duplicate evidence_set_index for {claim_id}")
 
         first = alternatives[0]
+        source_record_ids = {
+            item["source_record_id"]
+            for item in alternatives
+            if item["source_record_id"] is not None
+        }
+        if len(source_record_ids) > 1:
+            _fail(f"Inconsistent source record ID for {claim_id}")
 
         claims.append(
             EvaluationClaim(
@@ -240,10 +259,15 @@ def _validate_mapping(
                     )
                     for item in alternatives
                 ),
+                source_record_id=(
+                    next(iter(source_record_ids))
+                    if source_record_ids
+                    else None
+                ),
             )
         )
 
-    split_order = {"train": 0, "paper_dev": 1, "paper_test": 2}
+    split_order = {split: index for index, split in enumerate(SPLIT_ORDER)}
     claims.sort(key=lambda item: (split_order[item.split], item.claim_id))
 
     return claims
@@ -251,10 +275,12 @@ def _validate_mapping(
 
 def load_fever_evaluation_dataset(
     data_dir: str | Path = DEFAULT_DATA_DIR,
+    manifest_dir: str | Path = DEFAULT_MANIFEST_DIR,
 ) -> FeverEvaluationDataset:
-    """Load and validate the frozen FEVER retrieval evaluation inputs."""
+    """Load the frozen dataset, then enforce Phase 6.4.3 eligibility."""
 
     directory = Path(data_dir)
+    population = load_phase6_population(manifest_dir)
 
     corpus = _read_corpus(directory / "fever_retrieval_corpus.csv")
     corpus_ids = frozenset(
@@ -265,10 +291,32 @@ def load_fever_evaluation_dataset(
         directory / "fever_gold_evidence_mapping.jsonl"
     )
 
-    claims = _validate_mapping(mapping, corpus_ids)
+    all_claims = _validate_mapping(mapping, corpus_ids)
+    claims = filter_retrieval_claims(all_claims, population)
+    mapping_population_report = {}
+    for split in SPLIT_ORDER:
+        split_claims = [claim for claim in all_claims if claim.split == split]
+        split_retained = [claim for claim in claims if claim.split == split]
+        mapping_population_report[split] = {
+            "frozen_mapping_claims_before_filter": len(split_claims),
+            "duplicate_claims_removed": sum(
+                claim.claim_id in population.duplicate_by_id
+                for claim in split_claims
+            ),
+            "incomplete_evidence_claims_removed": sum(
+                claim.claim_id in population.incomplete_by_id
+                for claim in split_claims
+            ),
+            "claims_after_filter": len(split_retained),
+        }
+
+    split_order = {"train": 0, "paper_dev": 1, "paper_test": 2}
+    claims.sort(key=lambda item: (split_order[item.split], item.claim_id))
 
     return FeverEvaluationDataset(
         corpus=corpus,
         claims=claims,
         corpus_ids=corpus_ids,
+        population=population,
+        mapping_population_report=mapping_population_report,
     )

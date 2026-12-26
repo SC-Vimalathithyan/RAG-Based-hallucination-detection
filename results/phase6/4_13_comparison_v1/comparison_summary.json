@@ -1,0 +1,638 @@
+{
+  "experiment": "Phase 6.4.13 saved-run paired comparison",
+  "split": "paper_dev",
+  "claim_count": 9923,
+  "retrieval": {
+    "tfidf": {
+      "primary_claims": 6590,
+      "nei_claims_retrieval_not_applicable": 3333,
+      "retrieval_misses_at_5": 1948,
+      "by_k": {
+        "1": {
+          "any_gold_reference_hit_rate": 0.5295902883156297,
+          "complete_alternative_hit_rate": 0.47511380880121395
+        },
+        "3": {
+          "any_gold_reference_hit_rate": 0.7006069802731412,
+          "complete_alternative_hit_rate": 0.644309559939302
+        },
+        "5": {
+          "any_gold_reference_hit_rate": 0.7588770864946889,
+          "complete_alternative_hit_rate": 0.7044006069802732
+        }
+      }
+    },
+    "embedding": {
+      "primary_claims": 6590,
+      "nei_claims_retrieval_not_applicable": 3333,
+      "retrieval_misses_at_5": 1598,
+      "by_k": {
+        "1": {
+          "any_gold_reference_hit_rate": 0.6127465857359636,
+          "complete_alternative_hit_rate": 0.5555386949924127
+        },
+        "3": {
+          "any_gold_reference_hit_rate": 0.7655538694992413,
+          "complete_alternative_hit_rate": 0.7083459787556904
+        },
+        "5": {
+          "any_gold_reference_hit_rate": 0.8127465857359636,
+          "complete_alternative_hit_rate": 0.7575113808801214
+        }
+      }
+    },
+    "embedding_minus_tfidf_rate_delta": {
+      "1": {
+        "any_gold_reference_hit_rate": 0.08315629742033392,
+        "complete_alternative_hit_rate": 0.08042488619119875
+      },
+      "3": {
+        "any_gold_reference_hit_rate": 0.06494688922610015,
+        "complete_alternative_hit_rate": 0.06403641881638844
+      },
+      "5": {
+        "any_gold_reference_hit_rate": 0.05386949924127471,
+        "complete_alternative_hit_rate": 0.053110773899848196
+      }
+    },
+    "paired_complete_alternative_hit_transitions_at_5": {
+      "both_hit": 4290,
+      "embedding_only_hit": 702,
+      "tfidf_only_hit": 352,
+      "both_miss": 1246
+    }
+  },
+  "classification": {
+    "tfidf": {
+      "claim_count": 9923,
+      "accuracy": 0.5027713393127079,
+      "macro_precision": 0.5528540436265145,
+      "macro_recall": 0.5031315996658293,
+      "macro_f1": 0.4824355922776427,
+      "balanced_accuracy": 0.5031315996658293,
+      "per_class": {
+        "supported": {
+          "precision": 0.7870967741935484,
+          "recall": 0.3338400729705078,
+          "f1": 0.46883005977796754,
+          "support": 3289
+        },
+        "contradicted": {
+          "precision": 0.5033279366792589,
+          "recall": 0.8476219327476522,
+          "f1": 0.6316027088036117,
+          "support": 3301
+        },
+        "unverifiable": {
+          "precision": 0.36813742000673627,
+          "recall": 0.32793279327932795,
+          "f1": 0.3468740082513488,
+          "support": 3333
+        }
+      },
+      "confusion_matrix": [
+        [
+          1098,
+          753,
+          1438
+        ],
+        [
+          65,
+          2798,
+          438
+        ],
+        [
+          232,
+          2008,
+          1093
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "supported",
+        "contradicted",
+        "unverifiable"
+      ],
+      "prediction_distribution": {
+        "contradicted": 5559,
+        "supported": 1395,
+        "unverifiable": 2969
+      },
+      "unverifiable_rate": 0.2992038697974403,
+      "verification_coverage": 0.7007961302025597
+    },
+    "embedding": {
+      "claim_count": 9923,
+      "accuracy": 0.44996472840874735,
+      "macro_precision": 0.505814418159389,
+      "macro_recall": 0.4504607493329913,
+      "macro_f1": 0.40505910325588607,
+      "balanced_accuracy": 0.4504607493329913,
+      "per_class": {
+        "supported": {
+          "precision": 0.769857433808554,
+          "recall": 0.2298570994223168,
+          "f1": 0.35401545305549054,
+          "support": 3289
+        },
+        "contradicted": {
+          "precision": 0.4704773869346734,
+          "recall": 0.9076037564374432,
+          "f1": 0.6197124831937119,
+          "support": 3301
+        },
+        "unverifiable": {
+          "precision": 0.27710843373493976,
+          "recall": 0.21392139213921393,
+          "f1": 0.2414493735184558,
+          "support": 3333
+        }
+      },
+      "confusion_matrix": [
+        [
+          756,
+          937,
+          1596
+        ],
+        [
+          41,
+          2996,
+          264
+        ],
+        [
+          185,
+          2435,
+          713
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "supported",
+        "contradicted",
+        "unverifiable"
+      ],
+      "prediction_distribution": {
+        "contradicted": 6368,
+        "supported": 982,
+        "unverifiable": 2573
+      },
+      "unverifiable_rate": 0.25929658369444725,
+      "verification_coverage": 0.7407034163055528
+    },
+    "embedding_minus_tfidf_delta": {
+      "accuracy": -0.05280661090396055,
+      "macro_precision": -0.04703962546712548,
+      "macro_recall": -0.052670850332838026,
+      "macro_f1": -0.07737648902175664,
+      "balanced_accuracy": -0.052670850332838026,
+      "unverifiable_rate": -0.039907286102993045,
+      "verification_coverage": 0.0399072861029931
+    },
+    "paired_prediction_transitions": {
+      "contradicted_to_contradicted": 5192,
+      "contradicted_to_supported": 28,
+      "contradicted_to_unverifiable": 339,
+      "supported_to_contradicted": 35,
+      "supported_to_supported": 680,
+      "supported_to_unverifiable": 680,
+      "unverifiable_to_contradicted": 1141,
+      "unverifiable_to_supported": 274,
+      "unverifiable_to_unverifiable": 1554
+    },
+    "paired_correctness_transitions": {
+      "both_correct": 3722,
+      "tfidf_only_correct": 1267,
+      "embedding_only_correct": 743,
+      "both_incorrect": 4191
+    }
+  },
+  "methodology": {
+    "classification_population": "All eligible paper_dev claims.",
+    "retrieval_population": "Primary evidence-eligible claims only; NEI claims are verifier-only and retrieval is not applicable.",
+    "retrieval_hit_definition": "At least one complete valid alternative evidence set is fully represented among the top-K retrieved document IDs.",
+    "confusion_matrix_order": [
+      "supported",
+      "contradicted",
+      "unverifiable"
+    ],
+    "zero_division": 0,
+    "retrieval_miss_and_verifier_error_note": "These are separate diagnostic strata and do not form a complete classification-error decomposition."
+  },
+  "representative_examples": [
+    {
+      "category": "TF-IDF false-supported",
+      "claim_id": "FEVER:101212",
+      "claim": "Aarhus is the ball of Aarhus municipality.",
+      "gold_label": "contradicted",
+      "tfidf": {
+        "prediction": "supported",
+        "correct": false,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:QWFyaHVz:0",
+            "page_title": "Aarhus",
+            "text": "Aarhus -LRB- -LSB- ˈɒːhuːˀs -RSB- ; officially spelled Århus from 1948 until 31 December 2010 -RRB- is the second-largest city in Denmark and the seat of Aarhus municipality ."
+          },
+          {
+            "document_id": "FEVER-WIKI:QWFyaHVzX011bmljaXBhbGl0eQ:0",
+            "page_title": "Aarhus_Municipality",
+            "text": "Aarhus Municipality -LRB- Aarhus Kommune -RRB- , until 2011 formerly known as Århus Municipality -LRB- Århus Kommune -RRB- , is a municipality in the Central Region , on the east coast of the Jutland peninsula in central Denmark ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured entailment threshold, with no threshold-level contradiction found."
+      },
+      "embedding": {
+        "prediction": "supported",
+        "correct": false,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:QWFyaHVz:3",
+            "page_title": "Aarhus",
+            "text": "Aarhus is the central city in the East Jutland metropolitan area , which had a total population of 1.378 million in 2016 ."
+          },
+          {
+            "document_id": "FEVER-WIKI:QWFyaHVzX011bmljaXBhbGl0eQ:4",
+            "page_title": "Aarhus_Municipality",
+            "text": "The main town and the site of its municipal council is the city of Aarhus ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured entailment threshold, with no threshold-level contradiction found."
+      }
+    },
+    {
+      "category": "TF-IDF false-contradicted",
+      "claim_id": "FEVER:100323",
+      "claim": "Penélope Cruz has modeled in America's Next Top Model.",
+      "gold_label": "unverifiable",
+      "tfidf": {
+        "prediction": "contradicted",
+        "correct": false,
+        "complete_alternative_hit_at_5": null,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:QWxsX3RoZV9QcmV0dHlfSG9yc2VzXy1MUkItZmlsbS1SUkIt:1",
+            "page_title": "All_the_Pretty_Horses_-LRB-film-RRB-",
+            "text": "Starring Matt Damon and Penélope Cruz , the film was released on Christmas Day 2000 to mostly negative reviews ."
+          },
+          {
+            "document_id": "FEVER-WIKI:VGhlX0NvdW5zZWxvcg:1",
+            "page_title": "The_Counselor",
+            "text": "It stars Michael Fassbender as the eponymous Counselor as well as Penélope Cruz , Cameron Diaz , Javier Bardem and Brad Pitt ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured contradiction threshold, with no threshold-level entailment found."
+      },
+      "embedding": {
+        "prediction": "contradicted",
+        "correct": false,
+        "complete_alternative_hit_at_5": null,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:VHlyYV9CYW5rcw:11",
+            "page_title": "Tyra_Banks",
+            "text": "In 2003 , Banks created and began presenting the long-running reality television series America 's Next Top Model , which she executive produced and presented for the first twenty-two seasons until the series ' cancellation in October 2015 ."
+          },
+          {
+            "document_id": "FEVER-WIKI:V2lubmllX0hhcmxvdw:1",
+            "page_title": "Winnie_Harlow",
+            "text": "She gained prominence as a contestant on the twenty-first cycle of the U.S. television series America 's Next Top Model , and is known for having a prominent form of the skin condition vitiligo ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured contradiction threshold, with no threshold-level entailment found."
+      }
+    },
+    {
+      "category": "TF-IDF false-unverifiable",
+      "claim_id": "FEVER:100194",
+      "claim": "The University of Illinois at Chicago is located in  southern Chicago, Illinois.",
+      "gold_label": "contradicted",
+      "tfidf": {
+        "prediction": "unverifiable",
+        "correct": false,
+        "complete_alternative_hit_at_5": false,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:U291dGhfU2lkZSxfQ2hpY2Fnbw:0",
+            "page_title": "South_Side,_Chicago",
+            "text": "The South Side is part of the city of Chicago , Illinois ."
+          },
+          {
+            "document_id": "FEVER-WIKI:VW5pdmVyc2l0eV9vZl9JbGxpbm9pc19hdF9DaGljYWdv:0",
+            "page_title": "University_of_Illinois_at_Chicago",
+            "text": "The University of Illinois at Chicago or UIC is a state-funded public research-intensive university located in Chicago , Illinois , United States ."
+          }
+        ],
+        "verification_reason": "No evidence passage crossed the configured entailment or contradiction threshold; neutral is not treated as contradiction."
+      },
+      "embedding": {
+        "prediction": "unverifiable",
+        "correct": false,
+        "complete_alternative_hit_at_5": false,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:VW5pdmVyc2l0eV9vZl9JbGxpbm9pc19hdF9DaGljYWdv:0",
+            "page_title": "University_of_Illinois_at_Chicago",
+            "text": "The University of Illinois at Chicago or UIC is a state-funded public research-intensive university located in Chicago , Illinois , United States ."
+          },
+          {
+            "document_id": "FEVER-WIKI:U291dGhfU2lkZSxfQ2hpY2Fnbw:0",
+            "page_title": "South_Side,_Chicago",
+            "text": "The South Side is part of the city of Chicago , Illinois ."
+          }
+        ],
+        "verification_reason": "No evidence passage crossed the configured entailment or contradiction threshold; neutral is not treated as contradiction."
+      }
+    },
+    {
+      "category": "Embedding false-supported",
+      "claim_id": "FEVER:101212",
+      "claim": "Aarhus is the ball of Aarhus municipality.",
+      "gold_label": "contradicted",
+      "tfidf": {
+        "prediction": "supported",
+        "correct": false,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:QWFyaHVz:0",
+            "page_title": "Aarhus",
+            "text": "Aarhus -LRB- -LSB- ˈɒːhuːˀs -RSB- ; officially spelled Århus from 1948 until 31 December 2010 -RRB- is the second-largest city in Denmark and the seat of Aarhus municipality ."
+          },
+          {
+            "document_id": "FEVER-WIKI:QWFyaHVzX011bmljaXBhbGl0eQ:0",
+            "page_title": "Aarhus_Municipality",
+            "text": "Aarhus Municipality -LRB- Aarhus Kommune -RRB- , until 2011 formerly known as Århus Municipality -LRB- Århus Kommune -RRB- , is a municipality in the Central Region , on the east coast of the Jutland peninsula in central Denmark ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured entailment threshold, with no threshold-level contradiction found."
+      },
+      "embedding": {
+        "prediction": "supported",
+        "correct": false,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:QWFyaHVz:3",
+            "page_title": "Aarhus",
+            "text": "Aarhus is the central city in the East Jutland metropolitan area , which had a total population of 1.378 million in 2016 ."
+          },
+          {
+            "document_id": "FEVER-WIKI:QWFyaHVzX011bmljaXBhbGl0eQ:4",
+            "page_title": "Aarhus_Municipality",
+            "text": "The main town and the site of its municipal council is the city of Aarhus ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured entailment threshold, with no threshold-level contradiction found."
+      }
+    },
+    {
+      "category": "Embedding false-contradicted",
+      "claim_id": "FEVER:100323",
+      "claim": "Penélope Cruz has modeled in America's Next Top Model.",
+      "gold_label": "unverifiable",
+      "tfidf": {
+        "prediction": "contradicted",
+        "correct": false,
+        "complete_alternative_hit_at_5": null,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:QWxsX3RoZV9QcmV0dHlfSG9yc2VzXy1MUkItZmlsbS1SUkIt:1",
+            "page_title": "All_the_Pretty_Horses_-LRB-film-RRB-",
+            "text": "Starring Matt Damon and Penélope Cruz , the film was released on Christmas Day 2000 to mostly negative reviews ."
+          },
+          {
+            "document_id": "FEVER-WIKI:VGhlX0NvdW5zZWxvcg:1",
+            "page_title": "The_Counselor",
+            "text": "It stars Michael Fassbender as the eponymous Counselor as well as Penélope Cruz , Cameron Diaz , Javier Bardem and Brad Pitt ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured contradiction threshold, with no threshold-level entailment found."
+      },
+      "embedding": {
+        "prediction": "contradicted",
+        "correct": false,
+        "complete_alternative_hit_at_5": null,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:VHlyYV9CYW5rcw:11",
+            "page_title": "Tyra_Banks",
+            "text": "In 2003 , Banks created and began presenting the long-running reality television series America 's Next Top Model , which she executive produced and presented for the first twenty-two seasons until the series ' cancellation in October 2015 ."
+          },
+          {
+            "document_id": "FEVER-WIKI:V2lubmllX0hhcmxvdw:1",
+            "page_title": "Winnie_Harlow",
+            "text": "She gained prominence as a contestant on the twenty-first cycle of the U.S. television series America 's Next Top Model , and is known for having a prominent form of the skin condition vitiligo ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured contradiction threshold, with no threshold-level entailment found."
+      }
+    },
+    {
+      "category": "Embedding false-unverifiable",
+      "claim_id": "FEVER:100083",
+      "claim": "Kesha was baptized on March 1st, 1987.",
+      "gold_label": "supported",
+      "tfidf": {
+        "prediction": "supported",
+        "correct": true,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:S2VzaGE:0",
+            "page_title": "Kesha",
+            "text": "Kesha Rose Sebert -LRB- -LSB- ˈkɛʃə_roʊz_ˈsɛbərt -RSB- ; born March 1 , 1987 ; formerly stylized as Ke $ ha -RRB- is an American singer , songwriter , and rapper ."
+          },
+          {
+            "document_id": "FEVER-WIKI:VGltYmVyXy1MUkItUGl0YnVsbF9zb25nLVJSQi0:0",
+            "page_title": "Timber_-LRB-Pitbull_song-RRB-",
+            "text": "`` Timber '' is a song by American rapper Pitbull featuring American recording artist Kesha ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured entailment threshold, with no threshold-level contradiction found."
+      },
+      "embedding": {
+        "prediction": "unverifiable",
+        "correct": false,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:S2VzaGE:0",
+            "page_title": "Kesha",
+            "text": "Kesha Rose Sebert -LRB- -LSB- ˈkɛʃə_roʊz_ˈsɛbərt -RSB- ; born March 1 , 1987 ; formerly stylized as Ke $ ha -RRB- is an American singer , songwriter , and rapper ."
+          },
+          {
+            "document_id": "FEVER-WIKI:QW5uX1JpY2hhcmRz:1",
+            "page_title": "Ann_Richards",
+            "text": "A Democrat , she first came to national attention as the state treasurer of Texas , when she delivered the keynote address at the 1988 Democratic National Convention ."
+          }
+        ],
+        "verification_reason": "Conflicting retrieved evidence crossed the entailment and contradiction thresholds."
+      }
+    },
+    {
+      "category": "Embedding complete-alternative hit; TF-IDF miss",
+      "claim_id": "FEVER:100200",
+      "claim": "Vietnam is a state.",
+      "gold_label": "supported",
+      "tfidf": {
+        "prediction": "supported",
+        "correct": true,
+        "complete_alternative_hit_at_5": false,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:VmlldG5hbQ:10",
+            "page_title": "Vietnam",
+            "text": "Thereafter , Vietnam was divided politically into two rival states , North Vietnam -LRB- officially the Democratic Republic of Vietnam -RRB- , and South Vietnam -LRB- officially the Republic of Vietnam -RRB- ."
+          },
+          {
+            "document_id": "FEVER-WIKI:R2VyYWxkX0ZvcmQ:7",
+            "page_title": "Gerald_Ford",
+            "text": "With the conquest of South Vietnam by North Vietnam nine months into his presidency , U.S. involvement in Vietnam essentially ended ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured entailment threshold, with no threshold-level contradiction found."
+      },
+      "embedding": {
+        "prediction": "supported",
+        "correct": true,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:Tm9ydGhfVmlldG5hbQ:0",
+            "page_title": "North_Vietnam",
+            "text": "North Vietnam , officially the Democratic Republic of Vietnam -LRB- DRV -RRB- , was a state in Southeast Asia which existed from 1945 to 1976 ."
+          },
+          {
+            "document_id": "FEVER-WIKI:VmlldG5hbQ:10",
+            "page_title": "Vietnam",
+            "text": "Thereafter , Vietnam was divided politically into two rival states , North Vietnam -LRB- officially the Democratic Republic of Vietnam -RRB- , and South Vietnam -LRB- officially the Republic of Vietnam -RRB- ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured entailment threshold, with no threshold-level contradiction found."
+      }
+    },
+    {
+      "category": "TF-IDF complete-alternative hit; embedding miss",
+      "claim_id": "FEVER:100169",
+      "claim": "Birthday Song (2 Chainz song) was banned by Sonny Digital.",
+      "gold_label": "contradicted",
+      "tfidf": {
+        "prediction": "contradicted",
+        "correct": true,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:QmlydGhkYXlfU29uZ18tTFJCLTJfQ2hhaW56X3NvbmctUlJCLQ:0",
+            "page_title": "Birthday_Song_-LRB-2_Chainz_song-RRB-",
+            "text": "`` Birthday Song '' is a song by American hip hop recording artist 2 Chainz , released August 24 , 2012 as the second single from his debut studio album Based on a T.R.U. Story -LRB- 2012 -RRB- ."
+          },
+          {
+            "document_id": "FEVER-WIKI:QmFzZWRfb25fYV9ULlIuVS5fU3Rvcnk:0",
+            "page_title": "Based_on_a_T.R.U._Story",
+            "text": "Based on a T.R.U. Story is the debut studio album by American rapper 2 Chainz ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured contradiction threshold, with no threshold-level entailment found."
+      },
+      "embedding": {
+        "prediction": "contradicted",
+        "correct": true,
+        "complete_alternative_hit_at_5": false,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:QmlydGhkYXlfU29uZ18tTFJCLTJfQ2hhaW56X3NvbmctUlJCLQ:0",
+            "page_title": "Birthday_Song_-LRB-2_Chainz_song-RRB-",
+            "text": "`` Birthday Song '' is a song by American hip hop recording artist 2 Chainz , released August 24 , 2012 as the second single from his debut studio album Based on a T.R.U. Story -LRB- 2012 -RRB- ."
+          },
+          {
+            "document_id": "FEVER-WIKI:U29ubnlfRGlnaXRhbA:0",
+            "page_title": "Sonny_Digital",
+            "text": "Sonny Corey Uwaezuoke -LRB- born March 5 , 1991 -RRB- , professionally known as Sonny Digital , is an American record producer , rapper and DJ from Atlanta , Georgia , who rose to prominence after producing YC 's hit single `` Racks '' in 2011 ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured contradiction threshold, with no threshold-level entailment found."
+      }
+    },
+    {
+      "category": "Both complete-alternative hits; verifier verdicts differ",
+      "claim_id": "FEVER:100083",
+      "claim": "Kesha was baptized on March 1st, 1987.",
+      "gold_label": "supported",
+      "tfidf": {
+        "prediction": "supported",
+        "correct": true,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:S2VzaGE:0",
+            "page_title": "Kesha",
+            "text": "Kesha Rose Sebert -LRB- -LSB- ˈkɛʃə_roʊz_ˈsɛbərt -RSB- ; born March 1 , 1987 ; formerly stylized as Ke $ ha -RRB- is an American singer , songwriter , and rapper ."
+          },
+          {
+            "document_id": "FEVER-WIKI:VGltYmVyXy1MUkItUGl0YnVsbF9zb25nLVJSQi0:0",
+            "page_title": "Timber_-LRB-Pitbull_song-RRB-",
+            "text": "`` Timber '' is a song by American rapper Pitbull featuring American recording artist Kesha ."
+          }
+        ],
+        "verification_reason": "At least one evidence passage crossed the configured entailment threshold, with no threshold-level contradiction found."
+      },
+      "embedding": {
+        "prediction": "unverifiable",
+        "correct": false,
+        "complete_alternative_hit_at_5": true,
+        "retrieved_evidence_top_2": [
+          {
+            "document_id": "FEVER-WIKI:S2VzaGE:0",
+            "page_title": "Kesha",
+            "text": "Kesha Rose Sebert -LRB- -LSB- ˈkɛʃə_roʊz_ˈsɛbərt -RSB- ; born March 1 , 1987 ; formerly stylized as Ke $ ha -RRB- is an American singer , songwriter , and rapper ."
+          },
+          {
+            "document_id": "FEVER-WIKI:QW5uX1JpY2hhcmRz:1",
+            "page_title": "Ann_Richards",
+            "text": "A Democrat , she first came to national attention as the state treasurer of Texas , when she delivered the keynote address at the 1988 Democratic National Convention ."
+          }
+        ],
+        "verification_reason": "Conflicting retrieved evidence crossed the entailment and contradiction thresholds."
+      }
+    }
+  ],
+  "input_integrity": {
+    "manifest_claim_count": 9923,
+    "manifest_claim_ids_sha256": "a4756a78700e004b8107e2617104ba63241e964d405bba7207d4c4ebce250a36",
+    "tfidf_files": {
+      "predictions_file_sha256": "6f35398ebc5ef767e6d4a7fe10dad4177dd6b6c9605885cb75491526a986a46f",
+      "summary_file_sha256": "72b2a27f40b83ca39b2524cffd2f2d0f5b31e2aaa330e2e0b4d7b94ea01750ac"
+    },
+    "embedding_files": {
+      "predictions_file_sha256": "1f0e2b6add311a65b9bea86eaab510a34e7b26653bd1dfdab96af455a824ec0c",
+      "summary_file_sha256": "834aeaaebe2d2f776c8922a62becbc4714a92f407797ba3b2ed1a04cc3566d65"
+    },
+    "embedding_checkpoint_validated": true,
+    "embedding_checkpoint_schema_version": 2,
+    "embedding_checkpoint_prediction_count": 9923,
+    "embedding_model_identifiers": {
+      "retrieval_embedding": {
+        "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+      },
+      "verifier_embedding": {
+        "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+      },
+      "verifier_nli": {
+        "model_id": "cross-encoder/nli-deberta-v3-small",
+        "revision": "fa2804872c3b4bd748f38c0185cc85775361e735"
+      },
+      "baseline_model": "F:\\RAG-Based Hallucination detection\\models\\phase6\\fever_baseline\\hallucination_detector.pkl",
+      "baseline_model_sha256": "c0bfcfa6d0f83d6d4ba145a570e153a3666a03a056b0868ebbf13515155f9a5e"
+    },
+    "common_configuration_hashes": {
+      "corpus_sha256": "f5432939c17e61879f4f4c15d2aed6821c25a77556505fa7d3489f07c7ab4909",
+      "provenance_sha256": "5ea3ca2c767676d478e5f5542e1d6353670ac82e9bc8b20eaa2cdb41f7864a32",
+      "gold_mapping_sha256": "02b1f74e46766fecee584631c26d662ea59a3cda08df65ffc0569d8cf1179fc5",
+      "retrieval_config_sha256": "309fcd24475f5e4216630dbe2ef348f80111db2f3a20305e442808c62e86c356",
+      "phase4_config_sha256": "7d0c375bd0a0507d0f78cd0fccfbac9eb493e966fefc67a43da692d74ec3f139"
+    },
+    "tfidf_immutable_model_revisions_recorded": false
+  }
+}

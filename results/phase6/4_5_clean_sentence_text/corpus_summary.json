@@ -1,0 +1,55 @@
+{
+  "by_split": {
+    "paper_dev": {
+      "alternative_mappings": 12254,
+      "claims": 6591,
+      "gold_references": 14233
+    },
+    "paper_test": {
+      "alternative_mappings": 12139,
+      "claims": 6602,
+      "gold_references": 13957
+    },
+    "train": {
+      "alternative_mappings": 218819,
+      "claims": 108771,
+      "gold_references": 260022
+    }
+  },
+  "corpus_rows": 40574,
+  "counts": {
+    "corpus_rows": 40574,
+    "gold_evidence_references": 288212,
+    "primary_claim_alternative_mappings": 243212,
+    "provenance_rows": 40574
+  },
+  "files": {
+    "corpus": "fever_retrieval_corpus.csv",
+    "gold_mapping": "fever_gold_evidence_mapping.jsonl",
+    "provenance": "fever_retrieval_provenance.jsonl"
+  },
+  "gold_evidence_references": 288212,
+  "label_distribution": {
+    "REFUTES": 71526,
+    "SUPPORTS": 171686
+  },
+  "primary_claim_alternative_mappings": 243212,
+  "provenance_rows": 40574,
+  "split_summary": {
+    "paper_dev": {
+      "gold_evidence_references": 14233,
+      "mapping_records": 12254,
+      "unique_claims": 6591
+    },
+    "paper_test": {
+      "gold_evidence_references": 13957,
+      "mapping_records": 12139,
+      "unique_claims": 6602
+    },
+    "train": {
+      "gold_evidence_references": 260022,
+      "mapping_records": 218819,
+      "unique_claims": 108771
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "corpus_directory": "results/phase6/4_5_clean_sentence_text",
+  "output_directory": "results/phase6/4_6_clean_sentence_text",
+  "evaluation_splits": [
+  "paper_dev"
+],
+  "retrievers": [
+    "tfidf",
+    "embedding"
+  ],
+  "top_k_values": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
+
+  "embedding": {
+  "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "device": "cpu",
+  "minimum_relevance": 0.35,
+  "model_cache_directory": ".cache/huggingface",
+  "embedding_cache_directory": "results/phase6/embedding_cache",
+  "batch_size": 32
+},
+  "evaluation": {
+    "report_by_label": true,
+    "report_mean_latency": true,
+    "report_initialization_time": true,
+    "use_unique_gold_document_ids": true,
+    "alternative_set_success": true
+  },
+  "protocol": {
+    "test_split_usage": "final_evaluation_only",
+    "development_split_usage": "configuration_and_method_validation",
+    "gold_evidence_usage": "evaluation_only",
+    "modify_existing_application_defaults": false
+  }
+}

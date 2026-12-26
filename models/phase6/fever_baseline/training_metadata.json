@@ -1,0 +1,57 @@
+{
+  "experiment": "Phase 6 FEVER verifier baseline",
+  "training_split": "train",
+  "evaluation_splits_used_for_training": [],
+  "random_state": 42,
+  "training_examples": 254458,
+  "primary_alternative_set_examples": 218819,
+  "nei_examples": 35639,
+  "class_distribution": {
+    "contradicted": 59474,
+    "supported": 159345,
+    "unverifiable": 35639
+  },
+  "label_mapping": {
+    "SUPPORTS": "supported",
+    "REFUTES": "contradicted",
+    "NOT ENOUGH INFO": "unverifiable"
+  },
+  "input_format": "claim + [EVIDENCE] + evidence",
+  "alternative_evidence_policy": "Each alternative evidence set is an independent example.",
+  "nei_policy": "Empty evidence for NOT ENOUGH INFO examples.",
+  "tfidf_parameters": {
+    "analyzer": "word",
+    "lowercase": true,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 5000,
+    "min_df": 1,
+    "max_df": 1.0,
+    "stop_words": null,
+    "sublinear_tf": true
+  },
+  "logistic_regression_parameters": {
+    "C": 1.0,
+    "class_weight": "balanced",
+    "max_iter": 3000,
+    "random_state": 42,
+    "solver": "lbfgs"
+  },
+  "vocabulary_size": 5000,
+  "model_classes": [
+    "contradicted",
+    "supported",
+    "unverifiable"
+  ],
+  "input_files": {
+    "primary_verifier_inputs.jsonl": "22a40b19cc79be7ae6448542167d1025df7deccbb3ef5c0742dc931fb02c54a7",
+    "nei_verifier_inputs.jsonl": "fda15f1d031816fde46530255c6d713c4cca45d458bb94dd9f9d280c80d9f769"
+  },
+  "model_file": "hallucination_detector.pkl",
+  "model_sha256": "c0bfcfa6d0f83d6d4ba145a570e153a3666a03a056b0868ebbf13515155f9a5e",
+  "python_version": "3.14.3",
+  "scikit_learn_version": "1.8.0",
+  "created_utc": "2026-12-23T07:05:08.102780+00:00"
+}

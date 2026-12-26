@@ -57,3 +57,37 @@ Manifest regeneration must be compared byte-for-byte using an alternate output d
 | train|SUPPORTS | 80035 | 79277 | 0 | 758 |
 
 Validation: 18 focused Phase 6.4.3 tests passed; the full suite passed 143 tests. Compilation, JSON/manifest count reconciliation, byte-identical comparison of all five outputs, and `git diff --check` passed. One existing pytest cache warning was emitted.
+
+## Downstream evaluation enforcement
+
+The schema-v1 manifests under `results/phase6/4/` are authoritative for
+Phase 6.4 verifier evaluation, retrieval evaluation, and saved-ranking
+protocol analysis. The shared loader validates the manifest schema and
+record identities; it does not regenerate or modify these manifests.
+
+For each evaluation split, retrieval claims are selected from
+`primary_verifier_eligible.json` after removing records listed in
+`duplicate_claim_exclusions.json`. Claims in
+`incomplete_evidence_exclusions.json` are not accepted into the frozen
+retrieval mapping. NEI records remain a separate verifier-only population and
+are not included in retrieval denominators. The verifier input filter also
+checks the exact approved alternative indices and preserves the gold-supplied
+evidence payload for the verifier-only experiment. The saved-ranking analysis
+accepts and reports only explicitly manifested exclusions; unknown extra or
+missing eligible rankings fail validation.
+
+Counts are derived from the loaded manifests rather than constants. In the
+current manifests, `paper_dev` has 6,591 primary-eligible claims, of which
+one duplicate (`FEVER:198218`) is excluded, leaving 6,590 retrieval claims.
+The 12,254 prepared verifier alternatives become 12,253 after removing that
+claim's alternative. The separate NEI verifier population remains 3,333
+claims, and 75 incomplete-evidence claims remain excluded. The analogous
+primary retrieval populations after duplicate exclusion are 108,771 for
+train and 6,600 for paper_test; paper_test remains blocked from default
+evaluation.
+
+Corrected retrieval, saved-ranking protocol, and verifier-only outputs use
+new subdirectories under `results/phase6/4_12_population_enforced_v1/`.
+Previous rankings and experiment outputs are input-only and are not
+overwritten. This implementation changes population selection, not the
+approved strict-majority rule or Phase 4 model settings.

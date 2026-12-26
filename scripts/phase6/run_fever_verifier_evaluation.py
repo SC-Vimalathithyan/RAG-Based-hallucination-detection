@@ -26,6 +26,11 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from src.rag.embedding_retriever import EmbeddingRetriever
 from src.rag.nli_verifier import NLIVerifier
 from src.rag.phase4_verifier import Phase4Verifier
+from src.rag.phase6_eligibility import (
+    DEFAULT_VERSIONED_OUTPUT_DIR,
+    filter_verifier_evaluation_inputs,
+    load_phase6_population,
+)
 from src.rag.semantic_verifier import SemanticVerifier
 from src.rag.verifier import BaselineVerifier
 
@@ -33,9 +38,7 @@ from src.rag.verifier import BaselineVerifier
 INPUT_DIR = (
     PROJECT_ROOT / "results" / "phase6" / "4_4_clean_sentence_text"
 )
-OUTPUT_DIR = (
-    PROJECT_ROOT / "results" / "phase6" / "4_7_sentence_splitter_fixed"
-)
+OUTPUT_DIR = DEFAULT_VERSIONED_OUTPUT_DIR / "verifier_only"
 
 PRIMARY_FILE = INPUT_DIR / "primary_verifier_inputs.jsonl"
 NEI_FILE = INPUT_DIR / "nei_verifier_inputs.jsonl"
@@ -59,11 +62,6 @@ LABEL_MAP = {
 }
 
 CLASSES = ["supported", "contradicted", "unverifiable"]
-
-EXPECTED_PRIMARY_SETS = 12254
-EXPECTED_PRIMARY_CLAIMS = 6591
-EXPECTED_NEI_CLAIMS = 3333
-
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -220,6 +218,7 @@ def run_one(
 
     return {
         "claim_id": record["claim_id"],
+        "source_record_id": record["source_record_id"],
         "source_label": record["source_label"],
         "gold_label": LABEL_MAP[record["source_label"]],
         "split": SPLIT,
@@ -281,8 +280,13 @@ def aggregate_claims(
     for claim_id, rows in sorted(grouped.items()):
         gold_labels = {row["gold_label"] for row in rows}
         claim_texts = {row["claim"] for row in rows}
+        source_record_ids = {row["source_record_id"] for row in rows}
 
-        if len(gold_labels) != 1 or len(claim_texts) != 1:
+        if (
+            len(gold_labels) != 1
+            or len(claim_texts) != 1
+            or len(source_record_ids) != 1
+        ):
             raise ValueError(
                 f"Inconsistent records for claim {claim_id}"
             )
@@ -299,6 +303,7 @@ def aggregate_claims(
 
         claim_results.append({
             "claim_id": claim_id,
+            "source_record_id": next(iter(source_record_ids)),
             "gold_label": next(iter(gold_labels)),
             "claim": next(iter(claim_texts)),
             "alternative_set_count": len(rows),
@@ -389,31 +394,25 @@ def main() -> None:
         if not path.is_file():
             raise FileNotFoundError(path)
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    if OUTPUT_DIR.exists():
+        raise FileExistsError(
+            f"Refusing to overwrite verifier evaluation outputs: {OUTPUT_DIR}"
+        )
 
     print("Loading paper_dev verifier inputs...")
 
     primary = read_jsonl(PRIMARY_FILE, "primary_verifier")
     nei = read_jsonl(NEI_FILE, "nei_verifier_only")
+    population = load_phase6_population()
+    primary, nei, population_counts = filter_verifier_evaluation_inputs(
+        primary,
+        nei,
+        population,
+        SPLIT,
+    )
 
     primary_claim_ids = {row["claim_id"] for row in primary}
     nei_claim_ids = {row["claim_id"] for row in nei}
-
-    if len(primary) != EXPECTED_PRIMARY_SETS:
-        raise ValueError(
-            f"Expected {EXPECTED_PRIMARY_SETS} primary sets, got {len(primary)}"
-        )
-
-    if len(primary_claim_ids) != EXPECTED_PRIMARY_CLAIMS:
-        raise ValueError(
-            f"Expected {EXPECTED_PRIMARY_CLAIMS} primary claims, "
-            f"got {len(primary_claim_ids)}"
-        )
-
-    if len(nei) != EXPECTED_NEI_CLAIMS:
-        raise ValueError(
-            f"Expected {EXPECTED_NEI_CLAIMS} NEI claims, got {len(nei)}"
-        )
 
     if primary_claim_ids.intersection(nei_claim_ids):
         raise ValueError("Claim IDs overlap between primary and NEI inputs.")
@@ -421,6 +420,7 @@ def main() -> None:
     print(f"Primary alternative sets: {len(primary)}")
     print(f"Primary unique claims: {len(primary_claim_ids)}")
     print(f"NEI claims: {len(nei)}")
+    print(f"Excluded records: {json.dumps(population_counts, sort_keys=True)}")
 
     config = load_config()
     baseline, phase4 = create_verifiers(config)
@@ -439,9 +439,7 @@ def main() -> None:
 
     claim_results = aggregate_claims(alternative_results)
 
-    if len(claim_results) != (
-        EXPECTED_PRIMARY_CLAIMS + EXPECTED_NEI_CLAIMS
-    ):
+    if len(claim_results) != len(primary_claim_ids) + len(nei_claim_ids):
         raise ValueError("Unexpected aggregated claim count.")
 
     # Claim-level metrics use strict-majority predictions.
@@ -474,6 +472,8 @@ def main() -> None:
             "alternative_aggregation": "strict_majority",
             "no_majority_verdict": "unverifiable",
             "nei_empty_evidence": True,
+            "gold_evidence_used_for_verifier": True,
+            "gold_evidence_used_for_retrieval": False,
             "baseline_evidence_delimiter": " [EVIDENCE] ",
             "combined_final_verdict_source": "Phase 4",
             "retrieval_used": False,
@@ -485,6 +485,7 @@ def main() -> None:
             "nei_claims": len(nei),
             "total_verifier_inputs": len(all_inputs),
             "total_unique_claims": len(claim_results),
+            "population": population_counts,
         },
         "metrics": metrics,
         "disagreement": {
@@ -528,6 +529,7 @@ def main() -> None:
         "created_utc": datetime.now(timezone.utc).isoformat(),
     }
 
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=False)
     write_jsonl(
         OUTPUT_DIR / "alternative_set_predictions.jsonl",
         alternative_results,

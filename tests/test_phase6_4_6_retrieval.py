@@ -13,6 +13,7 @@ from src.rag.fever_retrieval_runner import (
     load_evaluation_config,
     run_retrieval_evaluation,
 )
+from src.rag.phase6_eligibility import load_phase6_population
 
 def _write_fixture(tmp_path: Path):
     corpus_path = tmp_path / "fever_retrieval_corpus.csv"
@@ -28,7 +29,7 @@ def _write_fixture(tmp_path: Path):
 
     rows = [
         {
-            "claim_id": "CLAIM-1",
+            "claim_id": "FEVER:1",
             "source_record_id": 1,
             "split": "paper_dev",
             "source_label": "SUPPORTS",
@@ -41,7 +42,7 @@ def _write_fixture(tmp_path: Path):
             ],
         },
         {
-            "claim_id": "CLAIM-1",
+            "claim_id": "FEVER:1",
             "source_record_id": 1,
             "split": "paper_dev",
             "source_label": "SUPPORTS",
@@ -58,30 +59,65 @@ def _write_fixture(tmp_path: Path):
         encoding="utf-8",
     )
 
+    manifest_dir = tmp_path / "manifests"
+    manifest_dir.mkdir()
+    references = [
+        [[1, 2, "Page-1", 0], [1, 3, "Page-2", 0], [1, 4, "Page-3", 0]],
+        [[1, 5, "Page-4", 0]],
+    ]
+    primary = {
+        "example_id": "FEVER:1",
+        "source_record_id": 1,
+        "split": "paper_dev",
+        "source_label": "SUPPORTS",
+        "claim": "James Garner starred in American television series.",
+        "normalized_claim": "james garner starred in american television series.",
+        "evidence_sets": references,
+        "set_classifications": ["complete", "complete"],
+    }
+    manifests = {
+        "primary_verifier_eligible.json": [primary],
+        "nei_verifier_only_eligible.json": [],
+        "incomplete_evidence_exclusions.json": [],
+        "duplicate_claim_exclusions.json": [],
+    }
+    for name, records in manifests.items():
+        (manifest_dir / name).write_text(
+            json.dumps({"schema_version": 1, "records": records}),
+            encoding="utf-8",
+        )
+
     return tmp_path
 
 
 def test_load_real_fever_dataset():
     dataset = load_fever_evaluation_dataset()
+    population = load_phase6_population()
 
     assert len(dataset.corpus) == 40574
-    assert len(dataset.claims) == 121964
-
-    assert sum(c.split == "train" for c in dataset.claims) == 108771
-    assert sum(c.split == "paper_dev" for c in dataset.claims) == 6591
-    assert sum(c.split == "paper_test" for c in dataset.claims) == 6602
-
+    assert len(dataset.claims) == sum(
+        len(population.primary_records(split))
+        for split in ("train", "paper_dev", "paper_test")
+    )
+    for split in ("train", "paper_dev", "paper_test"):
+        assert sum(c.split == split for c in dataset.claims) == len(
+            population.primary_records(split)
+        )
     assert len(dataset.corpus_ids) == len(dataset.corpus)
 
 
 def test_loader_groups_alternative_evidence_sets(tmp_path):
-    dataset = load_fever_evaluation_dataset(_write_fixture(tmp_path))
+    data_dir = _write_fixture(tmp_path)
+    dataset = load_fever_evaluation_dataset(
+        data_dir,
+        manifest_dir=data_dir / "manifests",
+    )
 
     assert len(dataset.claims) == 1
 
     claim = dataset.claims[0]
 
-    assert claim.claim_id == "CLAIM-1"
+    assert claim.claim_id == "FEVER:1"
     assert claim.split == "paper_dev"
     assert claim.label == "SUPPORTS"
     assert len(claim.alternatives) == 2
@@ -91,7 +127,11 @@ def test_loader_groups_alternative_evidence_sets(tmp_path):
 
 
 def test_duplicate_evidence_references_are_preserved(tmp_path):
-    dataset = load_fever_evaluation_dataset(_write_fixture(tmp_path))
+    data_dir = _write_fixture(tmp_path)
+    dataset = load_fever_evaluation_dataset(
+        data_dir,
+        manifest_dir=data_dir / "manifests",
+    )
 
     alternative = dataset.claims[0].alternatives[0]
 

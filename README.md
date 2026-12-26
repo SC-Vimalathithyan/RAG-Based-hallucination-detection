@@ -2,8 +2,10 @@
 
 ## Current Project State
 
-This folder contains the Phase 2 prototype dataset and baseline detector, plus
-the incremental Phase 3 and Phase 4 RAG prototypes.
+This repository contains the Phase 2 prototype dataset, the Phase 3–5 RAG
+implementation, and Phase 6 FEVER evaluation tooling. The supported,
+development-split end-to-end results and their limitations are documented in
+the [final project report](docs/report/RAG_HALLUCINATION_DETECTION_FINAL_REPORT.md).
 
 ### Phase 2 — Dataset & Evaluation Benchmark
 - Controlled RAG hallucination benchmark
@@ -41,12 +43,16 @@ python src/rag/run_rag.py --retrieval-method embedding --verification-mode nli
 ```
 
 ## Important
-The current dataset is a prototype development dataset and the current
-model is a baseline. Neither should be treated as publication-ready
-research evidence yet.
+The system and datasets remain research prototypes. Results are limited to
+the documented FEVER `paper_dev` evaluation and do not establish production
+readiness or general hallucination-detection effectiveness.
 
 ## Research status
 
-The project currently contains the controlled Phase 2 dataset and Phase 3/4
-prototype pipelines. It is not a production-ready hallucination detector or
-publication-ready benchmark.
+Saved TF-IDF and embedding end-to-end runs were compared on the same eligible
+`paper_dev` population. Embedding retrieval improved complete evidence-set
+hit rate, but classification accuracy and macro-F1 were lower than TF-IDF.
+`paper_test` was not evaluated. The frozen retrieval corpus does include
+recovered evidence associated with all source splits, which must be addressed
+before an independent final held-out evaluation. No HTTP API or frontend is
+implemented; see [frontend integration readiness](docs/report/FRONTEND_INTEGRATION.md).

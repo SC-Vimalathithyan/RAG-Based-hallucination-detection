@@ -1,0 +1,59 @@
+{
+  "builder_sha256": "436015e6b72a4c5d1723b0cc6dbb16973e88ded1a94d5c9aeb90df42e9e2bc8a",
+  "corpus_rows_after": 37494,
+  "corpus_rows_before": 40574,
+  "corpus_version": "paper_test_isolated_v1",
+  "description": "Separate FEVER retrieval corpus excluding evidence linked exclusively to paper_test.",
+  "excluded_paper_test_only_rows": 3080,
+  "gold_mapping_records_by_split": {
+    "paper_dev": 12254,
+    "train": 218819
+  },
+  "gold_mapping_records_total": 231073,
+  "input_sha256": {
+    "evidence_links": "10f4c88b2a833c3932900271c6bb1c7790ebd4b9707d8a8d88132bbffd7c6144",
+    "freeze_manifest": "9e8ea782c428e18d47aca24daefd5570a4ddfcdbca513bf03ccf844355edb03e",
+    "frozen_corpus": "f5432939c17e61879f4f4c15d2aed6821c25a77556505fa7d3489f07c7ab4909",
+    "frozen_gold_mapping": "02b1f74e46766fecee584631c26d662ea59a3cda08df65ffc0569d8cf1179fc5",
+    "frozen_provenance": "5ea3ca2c767676d478e5f5542e1d6353670ac82e9bc8b20eaa2cdb41f7864a32"
+  },
+  "isolation_policy": "Include a sentence only when a recovered evidence link identifies train or paper_dev provenance. Exclude paper_test-only sentences. Retain sentences shared with paper_test only when they also have an independent train or paper_dev evidence link, and mark that shared status in the membership sidecar.",
+  "output_sha256": {
+    "evidence_split_membership.jsonl": "db3481cc67e105176ea9b39bf876184386cfba4ceb2cb1b77779be85dc0e8141",
+    "fever_gold_evidence_mapping.jsonl": "4309e2f7b7728b6685ac24c927a32c481034fc12436ddebf03313ccb28cd48eb",
+    "fever_retrieval_corpus.csv": "dc74abbd23f1662e397af8ff1997411efbb6c9da9bde89a4f98e34e9852d2785",
+    "fever_retrieval_provenance.jsonl": "5dd87df630a64ab3c2feddfbd2631edd824fe77217ed110f10dff4f0b7cb544d",
+    "validation_report.json": "1ea1b054331036209af0df23b628c23d5e14af7345b5bd26a5209d776adf950c"
+  },
+  "recovered_link_rows_by_split": {
+    "paper_dev": 14314,
+    "paper_test": 14027,
+    "train": 261975
+  },
+  "recovered_unique_ids_by_split": {
+    "paper_dev": 3467,
+    "paper_test": 3620,
+    "train": 34510
+  },
+  "retained_rows_also_linked_to_paper_test": 540,
+  "schema_version": 1,
+  "strictly_paper_test_unlinked": false,
+  "unrecovered_link_rows_by_split_and_status": {
+    "paper_dev:empty_source_reference": 4524,
+    "paper_dev:page_not_found": 161,
+    "paper_test:empty_source_reference": 4417,
+    "paper_test:page_not_found": 123,
+    "train:empty_source_reference": 47609,
+    "train:page_not_found": 1847
+  },
+  "validation": {
+    "all_non_test_mapping_references_resolve": true,
+    "all_output_corpus_rows_have_train_or_paper_dev_provenance": true,
+    "frozen_inputs_match_freeze_manifest": true,
+    "mapping_split_counts_match_freeze_manifest": true,
+    "no_paper_test_only_ids_in_output": true,
+    "shared_paper_test_provenance_is_explicit": true
+  },
+  "validation_passed": true,
+  "validation_report": "validation_report.json"
+}

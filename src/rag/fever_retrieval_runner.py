@@ -21,11 +21,16 @@ from .fever_retrieval_metrics import (
     calculate_claim_metrics,
     calculate_mean_latency,
 )
+from .phase6_eligibility import (
+    DEFAULT_MANIFEST_DIR,
+    DEFAULT_VERSIONED_OUTPUT_DIR,
+)
 from .retriever import TfidfRetriever
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "phase6_retrieval_config.json"
+DEFAULT_OUTPUT_DIR = DEFAULT_VERSIONED_OUTPUT_DIR / "retrieval_evaluation"
 
 
 def load_evaluation_config(
@@ -232,6 +237,7 @@ def run_retrieval_evaluation(
     retriever_names: list[str] | None = None,
     splits: list[str] | None = None,
     allow_test_split: bool = False,
+    manifest_dir: str | Path = DEFAULT_MANIFEST_DIR,
 ) -> dict[str, Any]:
     """Run configured retrieval experiments and save results."""
     config = load_evaluation_config(config_path)
@@ -240,7 +246,7 @@ def run_retrieval_evaluation(
         PROJECT_ROOT / config["corpus_directory"]
     )
     destination = Path(output_dir) if output_dir is not None else (
-        PROJECT_ROOT / config["output_directory"]
+        DEFAULT_OUTPUT_DIR
     )
 
     selected_retrievers = retriever_names or config["retrievers"]
@@ -265,8 +271,15 @@ def run_retrieval_evaluation(
             "has been finalized."
         )
 
+    if destination.exists():
+        raise FileExistsError(
+            "Refusing to overwrite retrieval evaluation outputs: "
+            f"{destination}"
+        )
+
     dataset: FeverEvaluationDataset = load_fever_evaluation_dataset(
-        source_dir
+        source_dir,
+        manifest_dir,
     )
 
     corpus_path = source_dir / "fever_retrieval_corpus.csv"
@@ -275,10 +288,21 @@ def run_retrieval_evaluation(
     experiment_summary: dict[str, Any] = {
         "protocol": {
             "corpus_directory": str(source_dir),
+            "output_directory": str(destination),
             "evaluation_splits": selected_splits,
             "top_k_values": top_k_values,
+            "eligibility_manifest_directory": str(manifest_dir),
             "gold_evidence_used_for_retrieval": False,
             "corpus_modified": False,
+        },
+        "population": {
+            split: {
+                **dataset.population.counts_for_split(split),
+                "mapping_application": (
+                    dataset.mapping_population_report[split]
+                ),
+            }
+            for split in selected_splits
         },
         "experiments": {},
     }
@@ -318,6 +342,17 @@ def run_retrieval_evaluation(
             summary = _summarize_results(
                 claim_results,
                 latencies,
+            )
+            summary["population"] = {
+                **dataset.population.counts_for_split(split),
+                "mapping_application": (
+                    dataset.mapping_population_report[split]
+                ),
+            }
+            summary["evaluation_population"] = (
+                "primary evidence-eligible claims after approved duplicate "
+                "exclusions; NEI and incomplete-evidence records are not in "
+                "the retrieval denominator"
             )
 
             split_dir = destination / retriever_name / split

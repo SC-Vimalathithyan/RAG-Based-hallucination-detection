@@ -1,0 +1,20 @@
+{
+  "all_checks_passed": true,
+  "checks": {
+    "all_non_test_mapping_references_resolve": true,
+    "all_output_corpus_rows_have_train_or_paper_dev_provenance": true,
+    "frozen_inputs_match_freeze_manifest": true,
+    "mapping_split_counts_match_freeze_manifest": true,
+    "no_paper_test_only_ids_in_output": true,
+    "shared_paper_test_provenance_is_explicit": true
+  },
+  "counts": {
+    "excluded_paper_test_only_rows": 3080,
+    "gold_mapping_records_total": 231073,
+    "input_corpus_rows": 40574,
+    "output_corpus_rows": 37494,
+    "retained_rows_also_linked_to_paper_test": 540
+  },
+  "policy": "Include a sentence only when a recovered evidence link identifies train or paper_dev provenance. Exclude paper_test-only sentences. Retain sentences shared with paper_test only when they also have an independent train or paper_dev evidence link, and mark that shared status in the membership sidecar.",
+  "schema_version": 1
+}

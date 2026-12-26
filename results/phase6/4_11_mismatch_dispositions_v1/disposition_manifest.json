@@ -1,0 +1,30 @@
+{
+  "description": "Versioned dispositions for the two Phase 6.4.11 exact-text mismatches; original diagnostics and audit output remain unchanged.",
+  "dispositions": [
+    {
+      "claim_id": "FEVER:209093",
+      "disposition": "explained_non_exact_phase4_sentence_segment",
+      "evidence_set_index": 0
+    },
+    {
+      "claim_id": "FEVER:65790",
+      "disposition": "explained_non_exact_phase4_sentence_segment",
+      "evidence_set_index": 0
+    }
+  ],
+  "explained_non_exact_segmentations": 2,
+  "full_source_text_mismatches_remain_non_exact": true,
+  "input_sha256": {
+    "evidence_links": "10f4c88b2a833c3932900271c6bb1c7790ebd4b9707d8a8d88132bbffd7c6144",
+    "nli_passage_diagnostics": "0e17fdb937627408f653676ab6b90454692bddb34d58762fd11a4d53c9e33ed5",
+    "phase4_verifier_source": "6126905b1884ee1315863823f31e3a78930c35fef41e25cfdb03ca17b4030985",
+    "primary_verifier_inputs": "22a40b19cc79be7ae6448542167d1025df7deccbb3ef5c0742dc931fb02c54a7",
+    "prior_alignment_audit": "4a34a3663cb58bee57b0a685889558b687f86b6759a7dc1607db656d1ae57de6",
+    "prior_audit_summary": "00c0dc17de2d3e299215fc7a563072646e4f57b9deceb3eed8eb1c5d39f2fb71"
+  },
+  "model_inference_performed": false,
+  "output_sha256": "233bcb9fc3f43c3c342993dceb92b93b9e6ccc7532af3d490e06cac2fdfd2c9e",
+  "schema_version": 1,
+  "strict_exact_matches_before_disposition": 45,
+  "unexplained_target_mismatches": 0
+}

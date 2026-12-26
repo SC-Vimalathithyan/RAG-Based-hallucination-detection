@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "supplement_version": "tfidf_historical_provenance_v1",
+  "experiment": {
+    "name": "Phase 6.4.13 end-to-end FEVER retrieval plus verification",
+    "retriever": "tfidf",
+    "split": "paper_dev",
+    "retrieval_top_k": 5,
+    "verifier_top_k": 5,
+    "summary_created_utc": "2026-12-25T07:04:06.343255+00:00",
+    "paper_test_evaluated": false
+  },
+  "recorded_identity": {
+    "nli_model_id": "cross-encoder/nli-deberta-v3-small",
+    "embedding_model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "nli_immutable_revision": {
+      "status": "NOT RECOVERABLE",
+      "reason": "The TF-IDF summary records the model identifier but no immutable revision. It has no run checkpoint or run-specific model-loading log."
+    },
+    "embedding_immutable_revision": {
+      "status": "NOT RECOVERABLE",
+      "reason": "The TF-IDF summary records the model identifier but no immutable revision."
+    },
+    "source_code_revision": {
+      "status": "NOT RECOVERABLE",
+      "reason": "The summary records no source commit or source-tree hash. The current Phase 6.4.13 runner and evaluation module are untracked, so the latest committed revision cannot identify the executed working tree."
+    }
+  },
+  "cache_evidence": {
+    "current_nli_cache_ref_main": "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "current_nli_snapshot_observed": "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "current_embedding_cache_ref_main": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "current_embedding_snapshot_observed": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "attribution_to_tfidf_run": "NOT ESTABLISHED",
+    "note": "The later embedding checkpoint records these revisions, and the local cache currently contains them. Neither fact proves which immutable snapshots the earlier TF-IDF process loaded."
+  },
+  "nearest_prior_git_commit": {
+    "commit": "8c2e42bfbc187279f1175cb9c90ed4af899b8815",
+    "committed_at": "2026-12-25T00:59:16+05:30",
+    "status": "NOT THE RECOVERED RUN SOURCE",
+    "note": "No commit history exists for the current untracked Phase 6.4.13 runner and evaluation module."
+  },
+  "evidence": {
+    "tfidf_summary": {
+      "path": "results/phase6/4_13_end_to_end_v1/tfidf_k5/evaluation_summary.json",
+      "sha256": "72b2a27f40b83ca39b2524cffd2f2d0f5b31e2aaa330e2e0b4d7b94ea01750ac"
+    },
+    "tfidf_per_claim_predictions": {
+      "path": "results/phase6/4_13_end_to_end_v1/tfidf_k5/per_claim_predictions.jsonl",
+      "sha256": "6f35398ebc5ef767e6d4a7fe10dad4177dd6b6c9605885cb75491526a986a46f"
+    },
+    "corpus_sha256": "f5432939c17e61879f4f4c15d2aed6821c25a77556505fa7d3489f07c7ab4909",
+    "gold_mapping_sha256": "02b1f74e46766fecee584631c26d662ea59a3cda08df65ffc0569d8cf1179fc5",
+    "provenance_sha256": "5ea3ca2c767676d478e5f5542e1d6353670ac82e9bc8b20eaa2cdb41f7864a32",
+    "phase4_configuration_sha256": "7d0c375bd0a0507d0f78cd0fccfbac9eb493e966fefc67a43da692d74ec3f139",
+    "retrieval_configuration_sha256": "309fcd24475f5e4216630dbe2ef348f80111db2f3a20305e442808c62e86c356"
+  },
+  "interpretation": "The historical TF-IDF run's immutable model revisions and exact source-code revision remain NOT RECOVERABLE. Do not substitute the current cache ref, the embedding checkpoint revisions, or the current Git commit."
+}

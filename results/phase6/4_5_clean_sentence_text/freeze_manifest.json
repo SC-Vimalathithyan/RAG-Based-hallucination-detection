@@ -1,0 +1,99 @@
+{
+  "acquisition_report_verified": true,
+  "configuration": {
+    "alternative_policy": "separate mapping record per alternative; no pooling",
+    "corpus_granularity": "one row per recovered sentence",
+    "domain": "general"
+  },
+  "counts": {
+    "corpus_rows": 40574,
+    "evidence_links": 348997,
+    "gold_evidence_references": 288212,
+    "gold_mapping_records": 243212,
+    "pages": 14363,
+    "primary_verifier_inputs": 243212,
+    "provenance_rows": 40574,
+    "sentences": 40574
+  },
+  "description": "Frozen FEVER sentence retrieval corpus and gold evidence mapping",
+  "document_id_scheme": "FEVER-WIKI:<base64url-no-padding(UTF8 page_id)>:<sentence_id>",
+  "files": {
+    "corpus": {
+      "filename": "fever_retrieval_corpus.csv",
+      "sha256": "f5432939c17e61879f4f4c15d2aed6821c25a77556505fa7d3489f07c7ab4909"
+    },
+    "gold_mapping": {
+      "filename": "fever_gold_evidence_mapping.jsonl",
+      "sha256": "02b1f74e46766fecee584631c26d662ea59a3cda08df65ffc0569d8cf1179fc5"
+    },
+    "provenance": {
+      "filename": "fever_retrieval_provenance.jsonl",
+      "sha256": "5ea3ca2c767676d478e5f5542e1d6353670ac82e9bc8b20eaa2cdb41f7864a32"
+    }
+  },
+  "format_version": 1,
+  "inputs": {
+    "acquisition_report.json": {
+      "bytes": 2697,
+      "sha256": "28c29b66c1e09bc319622b1498f3abeb2ec0cc8e64b8c504d80dac7cdaa2eabe"
+    },
+    "evidence_links.jsonl": {
+      "bytes": 170597290,
+      "sha256": "10f4c88b2a833c3932900271c6bb1c7790ebd4b9707d8a8d88132bbffd7c6144"
+    },
+    "evidence_pages.jsonl": {
+      "bytes": 1811880,
+      "sha256": "c6381d97ea0f37a4858d121e3460099484dd5bf29fa60868e1d5acaa969c2dd6"
+    },
+    "evidence_sentences.jsonl": {
+      "bytes": 12856046,
+      "sha256": "79d8bcb182f36700360c1c0d2d793de67ccf254fd0d5987cf3a298175591fc10"
+    },
+    "primary_verifier_inputs.jsonl": {
+      "bytes": 209603009,
+      "sha256": "22a40b19cc79be7ae6448542167d1025df7deccbb3ef5c0742dc931fb02c54a7"
+    }
+  },
+  "outputs": {
+    "corpus_summary.json": {
+      "bytes": 1384,
+      "sha256": "8d9cdde0bcc489e9b86e8874280cdbf626b674eed6eef688d40d7ef25e7d3b7f"
+    },
+    "fever_gold_evidence_mapping.jsonl": {
+      "bytes": 111663920,
+      "sha256": "02b1f74e46766fecee584631c26d662ea59a3cda08df65ffc0569d8cf1179fc5"
+    },
+    "fever_retrieval_corpus.csv": {
+      "bytes": 8250856,
+      "sha256": "f5432939c17e61879f4f4c15d2aed6821c25a77556505fa7d3489f07c7ab4909"
+    },
+    "fever_retrieval_provenance.jsonl": {
+      "bytes": 7565794,
+      "sha256": "5ea3ca2c767676d478e5f5542e1d6353670ac82e9bc8b20eaa2cdb41f7864a32"
+    }
+  },
+  "schema_version": 1,
+  "source_dataset_sha256": {
+    "paper_dev.jsonl": "41158707810008747946bf23471e82df53e77a513524b9e3ec1c2e674ef5ef8c",
+    "paper_test.jsonl": "fb7b0280a0adc2302bbb29bfb7af37274fa585de3171bcf908f180642d11d88e",
+    "train.jsonl": "eba7e8f87076753f8494718b9a857827af7bf73e76c9e4b75420207d26e588b6",
+    "wiki-pages.zip": "4b06d95da6adf7fe02d2796176c670dacccb21348da89cba4c50676ab99665f2"
+  },
+  "split_summary": {
+    "paper_dev": {
+      "gold_evidence_references": 14233,
+      "mapping_records": 12254,
+      "unique_claims": 6591
+    },
+    "paper_test": {
+      "gold_evidence_references": 13957,
+      "mapping_records": 12139,
+      "unique_claims": 6602
+    },
+    "train": {
+      "gold_evidence_references": 260022,
+      "mapping_records": 218819,
+      "unique_claims": 108771
+    }
+  }
+}

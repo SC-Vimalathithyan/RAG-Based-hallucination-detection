@@ -26,4 +26,42 @@ data/processed/fever/
 # Temporary files
 *.log
 .pytest_cache/
+.pytest-tmp*/
 .ipynb_checkpoints/
+
+# Reconstructed FEVER acquisition artifacts
+data/processed/fever_clean_reconstruction/
+
+# Generated Phase 6 embedding cache and corpus exports
+results/phase6/embedding_cache/
+results/phase6/**/fever_retrieval_corpus.csv
+results/phase6/**/fever_gold_evidence_mapping.jsonl
+results/phase6/**/fever_retrieval_provenance.jsonl
+results/phase6/**/primary_verifier_inputs.jsonl
+results/phase6/**/nei_verifier_inputs.jsonl
+results/phase6/**/*.npy
+
+# Bulky Phase 6 evaluation outputs; keep small summaries and reports trackable
+results/phase6/**/per_claim_predictions.jsonl
+results/phase6/**/*predictions*.jsonl
+results/phase6/**/paired_claim_comparison.csv
+results/phase6/**/evidence_set_completeness_report.json
+results/phase6/**/evidence_split_membership.jsonl
+results/phase6/**/.phase6_4_13_checkpoint/
+results/phase6/**/claim_results.csv
+results/phase6/**/claim_level_predictions.csv
+results/phase6/**/individual_passage_scores.jsonl
+results/phase6/**/nli_passage_diagnostics.jsonl
+results/phase6/**/record_comparison.jsonl
+results/phase6/**/false_support_cases.jsonl
+results/phase6/**/false_support_passages.csv
+results/phase6/**/passage_scores.csv
+results/phase6/**/phase4_false_unverifiable_examples.csv
+results/phase6/**/verifier_disagreement_examples.csv
+
+# Trained model binaries; metadata remains trackable
+models/phase6/**/*.pkl
+models/phase6/**/*.joblib
+models/phase6/**/*.pt
+models/phase6/**/*.bin
+models/phase6/**/*.safetensors

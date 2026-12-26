@@ -2,7 +2,20 @@
 
 ## Status and approved decisions
 
-The Phase 6.4 protocol decisions are finalized. Implementation and benchmark evaluation remain pending. This document defines the evaluation only; it does not report model performance.
+The Phase 6.4 protocol decisions are finalized. Schema-v1 Phase 6.4.3 eligibility and duplicate-exclusion manifests are now enforced by verifier evaluation, retrieval evaluation, and saved-ranking protocol analysis. Benchmark evaluation remains pending. This document defines the evaluation; it does not report model performance.
+
+The population filters derive claim identities and counts from the manifests,
+not fixed expected totals. For current `paper_dev` manifests, 6,591 primary
+claims are evidence-eligible; the approved duplicate `FEVER:198218` is
+excluded, leaving 6,590 retrieval/verifier primary claims and 12,253 of the
+12,254 prepared evidence alternatives. The separate verifier-only NEI
+population remains 3,333 claims. The 75 incomplete-evidence exclusions
+remain excluded. The verifier-only track intentionally continues to receive
+gold-supplied evidence and applies the approved strict-majority rule. Gold
+evidence is used only for verifier-only input and retrieval/verifier scoring;
+retrieval queries receive claim text only. Population-enforced outputs use
+new directories under `results/phase6/4_12_population_enforced_v1/`; existing
+ranking and experiment outputs are not overwritten.
 
 - Compare a newly trained FEVER-specific TF-IDF + Logistic Regression baseline, Phase 4 semantic relevance plus pretrained NLI, and the Phase 5 combined verifier.
 - Preserve the Phase 5 behavior: the baseline is a comparison signal and the Phase 4 verdict remains the combined system's final verdict.
@@ -69,7 +82,7 @@ Evidence recovery is incomplete, and excluding a claim when any alternative is i
 
 ## Implementation steps pending
 
-1. Inspect actual duplicate groups and define/review the split-aware inclusion and exclusion manifests.
+1. **Completed:** Inspect actual duplicate groups and define the split-aware schema-v1 inclusion and exclusion manifests; apply them to the evaluation loaders and saved-ranking analysis.
 2. Confirm normalized record, evidence-link, retriever corpus, and stable ID schemas.
 3. Implement isolated adapters and manifest validation for the two tracks.
 4. Build and checksum the frozen recovered-evidence corpus and gold-reference mapping.

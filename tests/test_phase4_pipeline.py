@@ -149,21 +149,28 @@ def test_sentence_splitter_preserves_single_letter_initial():
 
 def test_sentence_splitter_preserves_multiple_initials():
     text = "J. R. R. Tolkien wrote The Hobbit. It was published in 1937."
+    document = {"document_id": "book_1", "text": text}
 
-    result = Phase4Verifier._split_into_sentences(text)
+    result = Phase4Verifier._split_into_sentences(document)
 
-    assert result == [
+    assert [item["text"] for item in result] == [
         "J. R. R. Tolkien wrote The Hobbit.",
         "It was published in 1937.",
     ]
+    assert [item["source_document_id"] for item in result] == [
+        "book_1",
+        "book_1",
+    ]
+    assert [item["sentence_index"] for item in result] == [1, 2]
 
 
 def test_sentence_splitter_preserves_common_abbreviations():
     text = "Dr. Smith reviewed the report. Mr. Jones approved it."
+    document = {"document_id": "doc_1", "text": text}
 
-    result = Phase4Verifier._split_into_sentences(text)
+    result = Phase4Verifier._split_into_sentences(document)
 
-    assert result == [
+    assert [item["text"] for item in result] == [
         "Dr. Smith reviewed the report.",
         "Mr. Jones approved it.",
     ]
@@ -218,34 +225,6 @@ def test_sentence_splitter_preserves_g_robinson():
     assert result[0]["sentence_index"] == 1
 
 
-def test_sentence_splitter_preserves_multiple_initials():
-    document = {
-        "document_id": "book_1",
-        "text": "J. R. R. Tolkien wrote The Hobbit. It was published in 1937.",
-    }
-
-    result = Phase4Verifier._split_into_sentences(document)
-
-    assert [item["text"] for item in result] == [
-        "J. R. R. Tolkien wrote The Hobbit.",
-        "It was published in 1937.",
-    ]
-
-
-def test_sentence_splitter_preserves_common_abbreviations():
-    document = {
-        "document_id": "doc_1",
-        "text": "Dr. Smith reviewed the report. Mr. Jones approved it.",
-    }
-
-    result = Phase4Verifier._split_into_sentences(document)
-
-    assert [item["text"] for item in result] == [
-        "Dr. Smith reviewed the report.",
-        "Mr. Jones approved it.",
-    ]
-
-
 def test_sentence_splitter_preserves_normal_boundaries():
     document = {
         "document_id": "doc_2",
@@ -262,5 +241,11 @@ def test_sentence_splitter_preserves_normal_boundaries():
 
 def test_sentence_splitter_handles_empty_evidence():
     document = {"document_id": "empty", "text": ""}
+
+    assert Phase4Verifier._split_into_sentences(document) == []
+
+
+def test_sentence_splitter_handles_missing_text():
+    document = {"document_id": "missing_text"}
 
     assert Phase4Verifier._split_into_sentences(document) == []

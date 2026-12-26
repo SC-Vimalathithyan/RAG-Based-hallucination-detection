@@ -1,0 +1,41 @@
+{
+  "phase": "6.4.11 - Gold-label and evidence alignment audit",
+  "audit_version": 2,
+  "diagnostic_record_count": 47,
+  "selected_comparison_record_count": 47,
+  "audited_record_count": 47,
+  "unique_claim_count": 38,
+  "unique_claims": 38,
+  "exact_evidence_set_match_count": 45,
+  "exact_aligned_record_count": 45,
+  "document_mismatch_count": 0,
+  "passage_text_mismatch_count": 2,
+  "missing_source_record_count": 0,
+  "ambiguous_match_count": 0,
+  "label_disagreement_count": 0,
+  "legacy_case_payload_reconciled_claim_count": 38,
+  "legacy_case_payload_mismatch_claim_count": 0,
+  "identity_fields_missing_from_legacy_cases": {
+    "source_record_id": 47,
+    "evidence_set_index": 47,
+    "split": 47,
+    "input_type": 47
+  },
+  "unresolved_record_count": 2,
+  "match_status_counts": {
+    "exact_evidence_set_match": 45,
+    "passage_text_mismatch": 2
+  },
+  "evidence_match_status_counts": {
+    "exact_evidence_set_match": 45,
+    "passage_text_mismatch": 2
+  },
+  "input_record_counts": {
+    "false_support_cases": 47,
+    "page_title_comparisons": 2490,
+    "nli_diagnostics": 2490,
+    "primary_inputs_scanned": 243212
+  },
+  "lineage_rule": "The 4.10 comparison and 4.9 diagnostics must align row-for-row by claim ID, claim text, and gold label. Selected comparison rows supply the exact diagnostic row index; evidence-set index is read from that diagnostic, then checked against the exact 4.4 primary input identity.",
+  "text_match_rule": "One-to-one exact normalized (document ID, passage text) matches. Normalization applies NFKC, casefolding, FEVER bracket-token decoding, whitespace collapse, and removal of tab-delimited FEVER link metadata from source evidence. No substring matching."
+}

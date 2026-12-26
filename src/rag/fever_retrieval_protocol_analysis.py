@@ -15,6 +15,12 @@ from .fever_retrieval_protocol_metrics import (
     PROTOCOL_TOP_K_VALUES,
     calculate_protocol_claim_metrics,
 )
+from .phase6_eligibility import (
+    DEFAULT_MANIFEST_DIR,
+    DEFAULT_VERSIONED_OUTPUT_DIR,
+    Phase6Population,
+    filter_saved_claim_rows,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -26,7 +32,7 @@ DEFAULT_CORPUS_DIR = (
     PROJECT_ROOT / "results" / "phase6" / "4_5_clean_sentence_text"
 )
 
-DEFAULT_OUTPUT_DIR = DEFAULT_RESULTS_DIR / "protocol_metrics"
+DEFAULT_OUTPUT_DIR = DEFAULT_VERSIONED_OUTPUT_DIR / "saved_ranking_protocol"
 
 RETRIEVERS = ("tfidf", "embedding")
 EXPECTED_SPLIT = "paper_dev"
@@ -164,6 +170,8 @@ def _write_claim_results(
 def _process_retriever(
     retriever_name: str,
     dataset_claims: dict[str, Any],
+    population: Phase6Population,
+    mapping_population_report: dict[str, int],
     results_directory: Path,
     output_directory: Path,
 ) -> dict[str, Any]:
@@ -175,20 +183,13 @@ def _process_retriever(
         / "claim_results.csv"
     )
 
-    saved_results = _read_claim_results(input_path)
-
     expected_ids = set(dataset_claims)
-    actual_ids = set(saved_results)
-
-    if actual_ids != expected_ids:
-        missing = sorted(expected_ids - actual_ids)[:10]
-        unexpected = sorted(actual_ids - expected_ids)[:10]
-
-        raise ValueError(
-            f"Claim ID mismatch for {retriever_name}. "
-            f"Missing examples: {missing}; "
-            f"unexpected examples: {unexpected}"
-        )
+    saved_results, ranking_population = filter_saved_claim_rows(
+        _read_claim_results(input_path),
+        expected_ids,
+        population,
+        EXPECTED_SPLIT,
+    )
 
     protocol_rows: list[dict[str, Any]] = []
 
@@ -257,6 +258,9 @@ def _process_retriever(
         "retriever": retriever_name,
         "split": EXPECTED_SPLIT,
         "claim_count": len(protocol_rows),
+        "population": population.counts_for_split(EXPECTED_SPLIT),
+        "mapping_application": mapping_population_report,
+        "saved_ranking_population": ranking_population,
         "top_k_values": list(PROTOCOL_TOP_K_VALUES),
         "metric_definitions": {
             "recall": (
@@ -293,6 +297,7 @@ def run_protocol_retrieval_analysis(
     output_directory: str | Path = DEFAULT_OUTPUT_DIR,
     retriever_names: tuple[str, ...] = RETRIEVERS,
     corpus_directory: str | Path = DEFAULT_CORPUS_DIR,
+    manifest_directory: str | Path = DEFAULT_MANIFEST_DIR,
 ) -> dict[str, Any]:
     """Generate separate protocol metrics from saved retrieval rankings."""
     results_path = Path(results_directory)
@@ -301,7 +306,16 @@ def run_protocol_retrieval_analysis(
     if not retriever_names or not set(retriever_names) <= set(RETRIEVERS):
         raise ValueError("Invalid retriever selection")
 
-    dataset = load_fever_evaluation_dataset(corpus_directory)
+    if output_path.exists():
+        raise FileExistsError(
+            "Refusing to overwrite saved-ranking protocol outputs: "
+            f"{output_path}"
+        )
+
+    dataset = load_fever_evaluation_dataset(
+        corpus_directory,
+        manifest_directory,
+    )
 
     dev_claims = {
         claim.claim_id: claim
@@ -322,8 +336,15 @@ def run_protocol_retrieval_analysis(
             "split": EXPECTED_SPLIT,
             "top_k_values": list(PROTOCOL_TOP_K_VALUES),
             "claim_count": len(dev_claims),
+            "population": dataset.population.counts_for_split(
+                EXPECTED_SPLIT
+            ),
+            "mapping_application": dataset.mapping_population_report[
+                EXPECTED_SPLIT
+            ],
             "source_results_directory": str(results_path),
             "output_directory": str(output_path),
+            "eligibility_manifest_directory": str(manifest_directory),
             "original_results_modified": False,
             "corpus_modified": False,
             "retrievers_rerun": False,
@@ -336,6 +357,8 @@ def run_protocol_retrieval_analysis(
             _process_retriever(
                 retriever_name,
                 dev_claims,
+                dataset.population,
+                dataset.mapping_population_report[EXPECTED_SPLIT],
                 results_path,
                 output_path,
             )
