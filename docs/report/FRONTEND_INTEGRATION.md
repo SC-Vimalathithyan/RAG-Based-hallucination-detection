@@ -1,13 +1,14 @@
-# Backend and frontend integration readiness
+# Backend and Streamlit frontend integration
 
 ## Current backend status
 
 The repository contains a Python command-line interface and callable
-`run_question` function in `src/rag/run_rag.py`. It does **not** implement
-FastAPI, Flask, an HTTP route, authentication, sessions, streaming, or a
-frontend. The JSON below is either the actual Python result shape or an
-explicitly proposed HTTP adapter contract; it must not be presented as an
-already available endpoint.
+`run_question` function in `src/rag/run_rag.py`, plus a local Streamlit app in
+`app.py`. The Streamlit frontend calls the Python backend directly through
+`frontend/services/backend.py`; it does not add FastAPI, Flask, an HTTP route,
+authentication, sessions, or streaming. The JSON below is either the actual
+Python result shape or an explicitly proposed HTTP adapter contract; it must
+not be presented as an already available endpoint.
 
 ## User workflow
 
@@ -22,6 +23,10 @@ already available endpoint.
    semantic/NLI verification, or use the combined verifier.
 6. Results include evidence IDs/text, semantic/NLI scores, verdict reasons,
    conflict state, and summary counts where available.
+
+The live frontend verifies claims extracted from the backend's generated
+answer. It does **not** classify the submitted question itself as
+supported/contradicted/unverifiable.
 
 The saved Phase 6.4.13 FEVER experiment is separate: it accepts the FEVER
 claim directly, retrieves passages, and verifies them. It is not the live
@@ -205,19 +210,64 @@ The default Phase 3 baseline CLI is:
 
 Explicit modes are selected with `--retrieval-method` and
 `--verification-mode` (`none`, `baseline`, `nli`, or `combined`). The CLI is
-interactive; it prompts for one question and prints results. A web service,
-concurrency model, request timeouts, rate limits, authentication, and
-deployment configuration must be designed and implemented before deployment.
+interactive; it prompts for one question and prints results. The Streamlit app
+is intended for local research demonstrations, not deployment. A web service,
+request timeouts, rate limits, authentication, and deployment configuration
+would require separate design and implementation.
 
-## Frontend integration tasks
+## Streamlit application
 
-1. Agree on the request/response contract and supported modes.
-2. Implement a thin API adapter around `run_question`; do not move model logic
-   into the frontend.
-3. Define readiness checks and graceful model initialization behavior.
-4. Display retrieval provenance separately from verifier-selected evidence.
-5. Show `unverifiable` and `evidence_conflict` distinctly; neither should be
-   styled as a factual false verdict.
-6. Preserve model score semantics and make source IDs/text inspectable.
-7. Add API tests with mocked `run_question`; do not load real models in UI
-   unit tests.
+Install the base project requirements and Streamlit from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-frontend.txt
+```
+
+Start the application:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+The question page uses the existing `BaselineRAG` class and its `run` method.
+`RagService` preserves the values from `configs/rag_config.json` and
+`configs/phase4_config.json`; it lazily caches one pipeline per selected
+retriever, and serializes calls to the shared pipeline. This avoids reloading
+models on Streamlit reruns without changing retrieval, generation, extraction,
+or verification logic.
+
+TF-IDF, the configured generator, and the configured verification mode remain
+the defaults. The default generator is extractive, so the interface identifies
+the returned answer as retrieved text rather than LLM-generated text. Optional
+embedding retrieval and NLI/combined verification use the configured Phase 4
+models and may download model weights on first use. To install those optional
+dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-phase4.txt
+```
+
+The app displays retrieval scores and source IDs, generated answer text,
+extracted claims, mode-specific verdict details, per-passage NLI scores, and
+conflict state when the backend returns them. Empty retrieval is displayed as
+no retrieved evidence and no claims to analyze; the UI does not invent an
+unverifiable verdict for a question that produced no claim.
+Baseline classifier probabilities are displayed as model scores, not as
+calibrated confidence estimates.
+
+The evaluation page reads only the saved Phase 6.4.13 `paper_dev` evaluation
+summaries and paired comparison report. It does not rerun inference or
+recalculate metrics. It explicitly warns that these development results used
+a corpus containing evidence associated with multiple source splits.
+
+The home page separates live question prompts from saved FEVER claim examples.
+The latter are labeled as historical TF-IDF `paper_dev` outputs, show gold and
+predicted labels separately, and are not represented as predictions from the
+live knowledge base.
+
+There is no HTTP API. The following items remain out of scope for this local
+frontend:
+
+* HTTP API, authentication, or multi-user deployment support.
+* Explicit timeouts, rate limits, or a production concurrency policy.
+* A guarantee that heuristic claim extraction produces atomic factual claims.

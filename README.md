@@ -42,6 +42,25 @@ python src/rag/run_rag.py --retrieval-method embedding --verification-mode none
 python src/rag/run_rag.py --retrieval-method embedding --verification-mode nli
 ```
 
+## Streamlit research demo
+
+Install the frontend dependencies from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-frontend.txt
+```
+
+Launch the local application:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+The app uses the configured TF-IDF retriever and verification mode by default.
+Embedding retrieval and Phase 4 NLI modes require the optional dependencies and
+local model weights described in
+[frontend integration instructions](docs/report/FRONTEND_INTEGRATION.md).
+
 ## Important
 The system and datasets remain research prototypes. Results are limited to
 the documented FEVER `paper_dev` evaluation and do not establish production
@@ -54,5 +73,6 @@ Saved TF-IDF and embedding end-to-end runs were compared on the same eligible
 hit rate, but classification accuracy and macro-F1 were lower than TF-IDF.
 `paper_test` was not evaluated. The frozen retrieval corpus does include
 recovered evidence associated with all source splits, which must be addressed
-before an independent final held-out evaluation. No HTTP API or frontend is
-implemented; see [frontend integration readiness](docs/report/FRONTEND_INTEGRATION.md).
+before an independent final held-out evaluation. No HTTP API is provided; the
+local Streamlit interface and its limitations are documented in
+[frontend integration instructions](docs/report/FRONTEND_INTEGRATION.md).
